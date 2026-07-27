@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0E1220">
+</head>
+<body><title>Qualificação de Leads · Tráfego Pago — Evosolar</title>
+<style>
+  :root{
+    --bg:#EEF0F5; --surface:#FFFFFF; --surface-2:#F6F7FA;
+    --ink:#111726; --muted:#5C6580; --line:#D8DCE6; --line-soft:#E7EAF1;
+    --accent:#B26A0A; --accent-soft:#F5E4CA; --accent-ink:#8A5107; --on-accent:#FFFFFF;
+    --ok:#166E4D; --ok-soft:#D8EFE4;
+    --bad:#9C3722; --bad-soft:#F6DED8;
+    --hold:#3F4A63; --hold-soft:#E3E6EE;
+    --cell-off:#D3D8E3;
+    --radius:10px;
+    --ui:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(16,22,38,.06),0 8px 24px -12px rgba(16,22,38,.18);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0E1220; --surface:#161C2E; --surface-2:#1C2337;
+      --ink:#E6E9F2; --muted:#8D96AF; --line:#2A3248; --line-soft:#232B3E;
+      --accent:#F2A94B; --accent-soft:#3A2C15; --accent-ink:#F7C480; --on-accent:#14100A;
+      --ok:#43C08D; --ok-soft:#14301F;
+      --bad:#E0745C; --bad-soft:#341A16;
+      --hold:#A3ACC4; --hold-soft:#232B3E;
+      --cell-off:#2A3248;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#EEF0F5; --surface:#FFFFFF; --surface-2:#F6F7FA;
+    --ink:#111726; --muted:#5C6580; --line:#D8DCE6; --line-soft:#E7EAF1;
+    --accent:#B26A0A; --accent-soft:#F5E4CA; --accent-ink:#8A5107; --on-accent:#FFFFFF;
+    --ok:#166E4D; --ok-soft:#D8EFE4;
+    --bad:#9C3722; --bad-soft:#F6DED8;
+    --hold:#3F4A63; --hold-soft:#E3E6EE;
+    --cell-off:#D3D8E3;
+    --shadow:0 1px 2px rgba(16,22,38,.06),0 8px 24px -12px rgba(16,22,38,.18);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1220; --surface:#161C2E; --surface-2:#1C2337;
+    --ink:#E6E9F2; --muted:#8D96AF; --line:#2A3248; --line-soft:#232B3E;
+    --accent:#F2A94B; --accent-soft:#3A2C15; --accent-ink:#F7C480; --on-accent:#14100A;
+    --ok:#43C08D; --ok-soft:#14301F;
+    --bad:#E0745C; --bad-soft:#341A16;
+    --hold:#A3ACC4; --hold-soft:#232B3E;
+    --cell-off:#2A3248;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
+       font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .wrap{max-width:660px;margin:0 auto;padding:0 16px 132px}
+
+  /* ---- topo ---- */
+  header.top{position:sticky;top:0;z-index:20;background:var(--bg);
+    border-bottom:1px solid var(--line-soft)}
+  .top-in{max-width:660px;margin:0 auto;padding:12px 16px 10px;
+    display:flex;flex-direction:column;gap:10px}
+  .brandrow{display:flex;align-items:center;gap:10px}
+  .mark{width:22px;height:22px;flex:none;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);
+    gap:2px;transform:rotate(0deg)}
+  .mark i{background:var(--accent);border-radius:1.5px;display:block}
+  .mark i:nth-child(2),.mark i:nth-child(3){opacity:.45}
+  .brand{font-size:13px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  .brand span{color:var(--muted);font-weight:500}
+  @media (max-width:430px){.brand span{display:none}}
+  .top-actions{margin-left:auto;display:flex;gap:6px}
+  .icon-btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .icon-btn:hover{border-color:var(--accent)}
+  .icon-btn b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}
+
+  /* trilho de células (uma célula por etapa visível) */
+  .rail{display:flex;gap:3px;align-items:stretch}
+  .cell{flex:1;height:6px;background:var(--cell-off);border-radius:2px;position:relative}
+  .cell.done{background:var(--accent);opacity:.55}
+  .cell.now{background:var(--accent)}
+  .rail-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .rail-step{font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .rail-title{font-size:12.5px;font-weight:650;letter-spacing:.02em}
+
+  /* ---- seções ---- */
+  .sec-head{padding:22px 0 4px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);font-weight:600}
+  h1{font-size:25px;line-height:1.18;margin:6px 0 0;font-weight:660;letter-spacing:-.02em;
+    text-wrap:balance}
+  .sec-help{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:60ch}
+
+  .fields{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+  .f{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:13px 14px 14px}
+  .f.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+  .lab{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .lab .req{color:var(--accent);margin-left:3px}
+  .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
+  .ctrl{margin-top:10px}
+  input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],select,textarea{
+    width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 11px;font-size:16px}
+  input[type=number],input[type=tel]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  textarea{min-height:76px;resize:vertical}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+    linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+  .prefix{position:relative}
+  .prefix input{padding-left:36px}
+  .prefix::before{content:"R$";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    font-family:var(--mono);font-size:13px;color:var(--muted)}
+
+  /* opções */
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:8px;background:var(--surface-2);cursor:pointer;font-size:14.5px;line-height:1.35}
+  .opt input{margin:2px 0 0;accent-color:var(--accent);flex:none}
+  .opt:hover{border-color:var(--accent)}
+  .opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:550}
+  .opt.on.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.on.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.on.hold{border-color:var(--hold);background:var(--hold-soft)}
+  .opts.inline{flex-direction:row;flex-wrap:wrap}
+  .opts.inline .opt{flex:1 1 120px}
+
+  .scale{display:flex;gap:6px}
+  .scale label{flex:1;text-align:center;padding:11px 0;border:1px solid var(--line);border-radius:8px;
+    background:var(--surface-2);cursor:pointer;font-family:var(--mono);font-size:15px;font-weight:600}
+  .scale label.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .scale input{position:absolute;opacity:0;pointer-events:none}
+  .scale-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+
+  /* leitura ao vivo do descasamento anúncio × real */
+  .signal{margin-top:11px;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;
+    border:1px solid var(--line);background:var(--surface-2);display:flex;gap:9px;align-items:flex-start}
+  .signal .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    font-weight:700;padding:2px 6px;border-radius:4px;flex:none;margin-top:1px}
+  .signal.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .signal.ok .tag{background:var(--ok);color:var(--surface)}
+  .signal.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .signal.bad .tag{background:var(--bad);color:var(--surface)}
+  .signal.warn{border-color:var(--accent);background:var(--accent-soft)}
+  .signal.warn .tag{background:var(--accent);color:var(--surface)}
+  .signal.warn{color:var(--accent-ink)}
+
+  /* ---- rodapé de ação ---- */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgba(0,0,0,.5)}
+  .bar-in{max-width:660px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    display:flex;gap:10px;align-items:center}
+  .btn{flex:1;padding:13px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);
+    font-weight:650;font-size:15px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);flex:2}
+  .btn.ghost{flex:0 0 auto;padding:13px 15px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .err{color:var(--bad);font-size:13px;font-weight:600;margin:14px 0 0}
+
+  /* ---- painel ---- */
+  .scrim{position:fixed;inset:0;background:rgba(8,11,20,.5);z-index:30;display:none}
+  .scrim.on{display:block}
+  .panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);
+    z-index:31;display:none;flex-direction:column;border-left:1px solid var(--line)}
+  .panel.on{display:flex}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
+    background:var(--surface)}
+  .panel-head h2{margin:0;font-size:15px;font-weight:660;letter-spacing:-.01em}
+  .panel-body{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:11px 12px}
+  .kpi .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .kpi .v{font-family:var(--mono);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;
+    margin-top:3px;letter-spacing:-.02em}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .kpi.hi .v{color:var(--accent)}
+  .block{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:13px 14px}
+  .block h3{margin:0 0 9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    font-weight:650}
+  .lead{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line-soft);
+    font-size:13.5px}
+  .lead:last-child{border-bottom:0}
+  .lead .nm{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lead .mt{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chip{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;
+    border-radius:4px;flex:none}
+  .chip.q{background:var(--ok-soft);color:var(--ok)}
+  .chip.d{background:var(--bad-soft);color:var(--bad)}
+  .chip.a{background:var(--hold-soft);color:var(--hold)}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .rowbtns .btn{flex:1 1 130px;padding:11px 12px;font-size:14px}
+  .linkline{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-soft);
+    font-size:13px}
+  .linkline:last-child{border-bottom:0}
+  .linkline span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .linkline button{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 9px;
+    font-size:12px;font-weight:600;cursor:pointer}
+  .linkline button:hover{border-color:var(--accent);color:var(--accent)}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:40;
+    background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;
+    font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s}
+  .toast.on{opacity:1}
+
+  /* tela de confirmação */
+  .saved{text-align:center;padding:44px 0 10px}
+  .saved .big{font-family:var(--mono);font-size:44px;font-weight:600;color:var(--accent);
+    font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .saved h1{margin-top:6px}
+  .saved p{color:var(--muted);font-size:14.5px;max-width:44ch;margin:10px auto 0}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brandrow">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="brand">Evosolar <span>· Qualificação de leads</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnPanel" type="button">Painel <b id="cnt">0</b></button>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="rail-meta">
+      <span class="rail-step" id="railStep">—</span>
+      <span class="rail-title" id="railTitle"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="btn ghost" id="btnBack" type="button">Voltar</button>
+    <button class="btn primary" id="btnNext" type="button">Continuar</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-label="Painel de respostas">
+  <div class="panel-head">
+    <h2>Painel da unidade</h2>
+    <button class="icon-btn" id="btnClose" type="button" style="margin-left:auto">Fechar</button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG — edite as listas a cada quinzena
+   ============================================================ */
+const CFG = {
+  unidades:['Marília/SP','Niterói/Maricá','Itaocara','Volta Redonda','Resende','Brasília',
+            'Itaperuna','Cantagalo','Londrina','Outra'],
+  quinzenas:['1ª quinzena de agosto/2026','2ª quinzena de agosto/2026',
+             '1ª quinzena de setembro/2026','2ª quinzena de setembro/2026'],
+  campanhas:['[MARILIA]-[FORMS-LEADS]','[NITEROI]-[FORMS-LEADS]','[ITAOCARA]-[FORMS-LEADS]',
+             '[VOLTA-REDONDA]-[FORMS-LEADS]','[RESENDE]-[FORMS-LEADS]','[BRASILIA]-[FORMS-LEADS]',
+             '[ITAPERUNA]-[FORMS-LEADS]','[CANTAGALO]-[FORMS-LEADS]','[LONDRINA]-[BESS]',
+             'EvoFlex','Não sei identificar'],
+  conjuntos:['Amplo','Interesses - Energia Solar','Remarketing','Lookalike',
+             'Proprietários de imóvel','Não sei identificar'],
+  criativos:['CONTA-ATE300','CONTA-300A500','CONTA-500A1000','CONTA-ACIMA1000','PATRIMONIO-01',
+             'AUTONOMIA-01','BESS-CONTINUIDADE','EVOFLEX-OBJECAO','Não sei identificar'],
+  concessionarias:['Energisa','Enel','Light','Cemig','Copel','CPFL','Neoenergia','Outra','Não sei'],
+  motivos:['Conta de luz abaixo do mínimo viável','Não é o decisor (cônjuge / sócio decide)',
+           'É inquilino, não é proprietário do imóvel','Telhado inviável (estrutura, área ou sombreamento)',
+           'Imóvel sem padrão de energia adequado','Fora da área de atendimento da unidade',
+           'Só queria saber preço, sem intenção real','Já possui sistema fotovoltaico instalado',
+           'Buscava outro produto (BESS / EvoFlex / Zero Grid)','Crédito reprovado ou sem condição financeira',
+           'Lead duplicado (já estava na base)','Contato inválido / número não existe',
+           'Menor de idade ou dado falso','Concorrente ou curioso do setor'],
+  objecoes:['Valor do investimento alto','Prazo de retorno longo demais',
+            'Desconfiança da empresa / medo de golpe','Crédito reprovado','Quer esperar / decidir depois',
+            'Está comparando com concorrente','Dúvida sobre telhado ou estrutura','Vai mudar de imóvel',
+            'Cônjuge ou sócio não aprovou','Dúvida técnica não resolvida','Sem objeção declarada']
+};
+
+const FAIXAS = {
+  'Até R$ 300':[0,300], 'R$ 300 a R$ 500':[300,500], 'R$ 500 a R$ 1.000':[500,1000],
+  'R$ 1.000 a R$ 3.000':[1000,3000], 'Acima de R$ 3.000':[3000,Infinity]
+};
+
+/* ============================================================
+   ESTRUTURA DO FORMULÁRIO
+   ============================================================ */
+const qualificado = s => s.status && s.status !== 'Desqualificado';
+
+const STEPS = [
+{ id:'s1', n:'1', title:'Identificação',
+  help:'Se você recebeu um link pronto da sua unidade, confira e siga.',
+  fields:[
+    {k:'unidade',t:'select',o:CFG.unidades,l:'Unidade',req:1},
+    {k:'responsavel',t:'text',l:'Responsável pelo atendimento',req:1},
+    {k:'quinzena',t:'select',o:CFG.quinzenas,l:'Quinzena de referência',req:1}
+  ]},
+
+{ id:'s2', n:'2', title:'Dados do lead',
+  help:'Só leads de tráfego pago (Meta/Google). Indicação, WhatsApp orgânico e balcão ficam de fora.',
+  fields:[
+    {k:'nome',t:'text',l:'Nome completo do lead',req:1},
+    {k:'telefone',t:'tel',l:'Telefone (com DDD)',req:1,
+     h:'Chave de cruzamento com o Visol — precisa estar igual ao CRM.',ph:'(11) 90000-0000'},
+    {k:'email',t:'email',l:'E-mail do lead'},
+    {k:'data_entrada',t:'date',l:'Data em que o lead entrou',req:1,
+     h:'Data em que ele preencheu o anúncio, não a do seu contato.'},
+    {k:'cidade',t:'text',l:'Cidade informada pelo lead',req:1},
+    {k:'bairro',t:'text',l:'Bairro (se souber)'},
+    {k:'cidade_atendida',t:'radio',l:'A cidade do lead é atendida pela sua unidade?',req:1,
+     o:['Sim','Não','Atende, mas com deslocamento longo']}
+  ]},
+
+{ id:'s3', n:'3', title:'Origem do lead',
+  help:'Na dúvida, marque "Não sei identificar". Um "não sei" é mais útil que um chute.',
+  fields:[
+    {k:'campanha',t:'select',o:CFG.campanhas,l:'Campanha',req:1},
+    {k:'conjunto',t:'select',o:CFG.conjuntos,l:'Conjunto de anúncios',req:1},
+    {k:'criativo',t:'select',o:CFG.criativos,l:'Criativo / anúncio',req:1},
+    {k:'plataforma',t:'radio',inline:1,o:['Facebook','Instagram','Google','Não sei'],
+     l:'Plataforma de origem',req:1},
+    {k:'anuncio_valor',t:'radio',inline:1,o:['Sim','Não','Não sei'],
+     l:'O anúncio mostrava um valor de conta de luz?',req:1}
+  ]},
+
+{ id:'s3b', n:'3.1', title:'Faixa de valor do anúncio', show:s=>s.anuncio_valor==='Sim',
+  help:'É a promessa que o criativo fez. Guardamos para comparar com o valor real lá na frente.',
+  fields:[
+    {k:'faixa_anuncio',t:'radio',req:1,l:'Qual faixa aparecia no anúncio?',
+     o:['Até R$ 300','R$ 300 a R$ 500','R$ 500 a R$ 1.000','R$ 1.000 a R$ 3.000',
+        'Acima de R$ 3.000','Não sei identificar']}
+  ]},
+
+{ id:'s4', n:'4', title:'Contato',
+  help:'Quantas tentativas até responder mostra se o problema é o lead ou a velocidade do atendimento.',
+  fields:[
+    {k:'conseguiu_falar',t:'radio',l:'Conseguiu falar com o lead?',req:1,
+     o:['Sim, no primeiro contato','Sim, após 2 ou 3 tentativas','Sim, após 4 tentativas ou mais',
+        'Não, nunca respondeu','Não, número inválido ou não existe']},
+    {k:'tentativas',t:'number',min:0,l:'Total de tentativas de contato',req:1},
+    {k:'data_contato',t:'date',l:'Data do primeiro contato efetivo',h:'Em branco se nunca houve contato.'},
+    {k:'canal',t:'radio',inline:1,l:'Canal que funcionou',req:1,
+     o:['Ligação','WhatsApp','Lead ligou de volta','Nenhum']},
+    {k:'horario',t:'radio',inline:1,l:'Melhor horário de resposta',
+     o:['Manhã','Tarde','Noite','Não identificado']}
+  ]},
+
+{ id:'s5', n:'5', title:'Triagem',
+  help:'O valor real da conta é o campo mais importante do formulário: é ele que mostra se o anúncio atrai o público que promete.',
+  fields:[
+    {k:'valor_real',t:'money',min:0,l:'Valor real da conta de luz (R$)',req:1,
+     h:'O valor confirmado no atendimento, não o declarado no anúncio. Use 0 se não apurou.'},
+    {k:'consumo_kwh',t:'number',min:0,l:'Consumo médio mensal (kWh) — se souber'},
+    {k:'concessionaria',t:'select',o:CFG.concessionarias,l:'Concessionária',req:1},
+    {k:'status',t:'radio',l:'Status do lead',req:1,tone:1,
+     o:['Qualificado','Em andamento','Desqualificado']}
+  ]},
+
+{ id:'s5b', n:'5.1', title:'Motivo da desqualificação', show:s=>s.status==='Desqualificado',
+  help:'Este é o campo que corrige a segmentação. Seja específico.',
+  fields:[
+    {k:'motivo',t:'select',o:CFG.motivos,l:'Principal motivo',req:1},
+    {k:'motivo_detalhe',t:'textarea',l:'Detalhe (opcional)'},
+    {k:'recuperavel',t:'radio',l:'Esse lead poderia ser recuperado no futuro?',req:1,
+     o:['Sim, vale reabordar em alguns meses','Não, descartar de vez']}
+  ]},
+
+{ id:'s6', n:'6', title:'Perfil do imóvel e do lead', show:qualificado,
+  help:'Só para leads que seguiram. É este bloco que ensina o algoritmo e a copy a procurar mais gente parecida.',
+  fields:[
+    {k:'tipo_imovel',t:'radio',inline:1,l:'Tipo de imóvel',req:1,
+     o:['Residencial','Comercial','Rural / agro','Industrial','Condomínio']},
+    {k:'proprietario',t:'radio',l:'O lead é proprietário do imóvel?',req:1,
+     o:['Sim','Não, é inquilino','É do familiar / da empresa']},
+    {k:'decisor',t:'radio',l:'O lead é o decisor da compra?',req:1,
+     o:['Sim, decide sozinho','Decide junto com cônjuge','Decide junto com sócio','Não é o decisor']},
+    {k:'telhado',t:'radio',inline:1,l:'Tipo de telhado',req:1,
+     o:['Cerâmico','Metálico','Fibrocimento','Laje','Solo / terreno','Não apurado']},
+    {k:'estrutura',t:'radio',l:'Condição da estrutura',req:1,
+     o:['Boa, instala sem reforço','Precisa reforço ou reforma','Sombreamento parcial','Não apurado']},
+    {k:'padrao',t:'radio',inline:1,l:'Padrão de energia',req:1,
+     o:['Monofásico','Bifásico','Trifásico','Não sei']},
+    {k:'segmento',t:'text',l:'Segmento de atuação (se comercial, rural ou industrial)'},
+    {k:'motivacao',t:'radio',l:'Motivação principal declarada pelo lead',req:1,
+     o:['Reduzir o valor da conta','Independência da concessionária','Valorização do patrimônio',
+        'Proteção contra queda de energia','Sustentabilidade','Indicação de conhecido que instalou']},
+    {k:'urgencia',t:'radio',l:'Urgência declarada',req:1,
+     o:['Quer fechar este mês','Nos próximos 3 meses','Ainda este ano','Só pesquisando, sem prazo']},
+    {k:'pagamento',t:'radio',inline:1,l:'Forma de pagamento pretendida',req:1,
+     o:['À vista','Financiamento bancário','Cartão / parcelado','Consórcio','Não definido']},
+    {k:'credito',t:'radio',inline:1,l:'Situação do crédito',req:1,
+     o:['Aprovado','Em análise','Reprovado','Não se aplica (à vista)','Não avaliado']},
+    {k:'nota',t:'scale',l:'Nota de qualidade do lead',req:1,ends:['Muito ruim','Excelente']}
+  ]},
+
+{ id:'s7', n:'7', title:'Avanço comercial', show:qualificado,
+  fields:[
+    {k:'visita',t:'radio',inline:1,l:'Fez visita técnica?',req:1,o:['Sim','Agendada','Não']},
+    {k:'proposta',t:'radio',inline:1,l:'Enviou proposta / orçamento?',req:1,o:['Sim','Não','Em elaboração']},
+    {k:'valor_proposta',t:'money',l:'Valor da proposta (R$)',h:'Em branco se não houve proposta.'},
+    {k:'potencia',t:'number',step:'0.01',l:'Potência proposta (kWp)'},
+    {k:'produto',t:'radio',inline:1,l:'Produto proposto',
+     o:['On-grid','Híbrido com bateria','BESS','EvoFlex','Zero Grid','Usina de investimento']},
+    {k:'fechou',t:'radio',inline:1,l:'Fechou venda?',req:1,tone:2,o:['Sim','Não','Em negociação']},
+    {k:'valor_fechado',t:'money',l:'Valor fechado (R$)',h:'Em branco se não fechou.'},
+    {k:'objecao',t:'select',o:CFG.objecoes,l:'Objeção principal apresentada',req:1},
+    {k:'concorrente',t:'text',l:'Concorrente citado pelo lead'},
+    {k:'preco_concorrente',t:'money',l:'Preço do concorrente, se citado (R$)'}
+  ]},
+
+{ id:'s8', n:'8', title:'Leitura da quinzena',
+  help:'Preencha só uma vez, no último lead da quinzena. Nos outros, marque "Não" e salve.',
+  fields:[
+    {k:'ultimo_lead',t:'radio',inline:1,req:1,l:'Este é o último lead desta quinzena?',
+     o:['Não, tem mais leads para lançar','Sim, é o fechamento da quinzena']},
+    {k:'objecao_quinzena',t:'textarea',l:'Qual objeção mais apareceu nesta quinzena?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'qualidade_mudou',t:'radio',inline:1,l:'A qualidade dos leads mudou em relação à quinzena anterior?',
+     o:['Melhor','Igual','Pior','Não sei comparar'],show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'comentario',t:'textarea',l:'Comente em uma linha',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'cidades_fora',t:'textarea',l:'Apareceu lead de cidade que vocês não atendem? Quais?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'fora_visol',t:'textarea',l:'Algum lead atendido que NÃO está no Visol? Por quê?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'mudaria',t:'textarea',l:'O que você mudaria nos anúncios, se pudesse?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
+    {k:'observacoes',t:'textarea',l:'Observações livres',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')}
+  ]}
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const KEY='evosolar_leads_v1', KEY_ID='evosolar_ident_v1';
+let leads = load(KEY,[]);
+let state = {};
+let cur = 's1';
+let showErrors = false;
+let finished = false;
+
+function load(k,fb){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):fb; }catch(e){ return fb; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+function seed(){
+  const ident = load(KEY_ID,{});
+  const p = new URLSearchParams(location.search);
+  state = {
+    unidade: p.get('unidade') || ident.unidade || '',
+    responsavel: p.get('resp') || ident.responsavel || '',
+    quinzena: p.get('quinzena') || ident.quinzena || CFG.quinzenas[0],
+    data_entrada: hoje()
+  };
+}
+function hoje(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function pad(n){ return String(n).padStart(2,'0'); }
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const visSteps = () => STEPS.filter(s => !s.show || s.show(state));
+const visFields = st => st.fields.filter(f => !f.show || f.show(state));
+
+function render(){
+  if(finished){ renderDone(); return; }
+  const steps = visSteps();
+  let i = steps.findIndex(s=>s.id===cur);
+  if(i<0){ i=0; cur=steps[0].id; }
+  const st = steps[i];
+
+  $('#rail').innerHTML = steps.map((s,j)=>
+    `<div class="cell ${j<i?'done':j===i?'now':''}" title="${esc(s.title)}"></div>`).join('');
+  $('#railStep').textContent = 'Etapa '+st.n+' de '+steps[steps.length-1].n;
+  $('#railTitle').textContent = st.title;
+
+  $('#main').innerHTML =
+    `<div class="sec-head">
+       <div class="eyebrow">Bloco ${esc(st.n)}</div>
+       <h1>${esc(st.title)}</h1>
+       ${st.help?`<p class="sec-help">${esc(st.help)}</p>`:''}
+     </div>
+     <div class="fields">${visFields(st).map(field).join('')}</div>
+     <p class="err" id="errMsg" hidden>Preencha os campos obrigatórios acima.</p>`;
+
+  bind(st);
+  $('#btnBack').disabled = i===0;
+  $('#btnNext').textContent = i===steps.length-1 ? 'Salvar lead' : 'Continuar';
+  $('#cnt').textContent = leads.length;
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function field(f){
+  const v = state[f.k] ?? '';
+  const invalid = showErrors && f.req && !String(v).trim();
+  let ctrl='';
+
+  if(f.t==='select'){
+    ctrl = `<select data-k="${f.k}"><option value="">Selecione…</option>`+
+      f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')+`</select>`;
+  } else if(f.t==='radio'){
+    ctrl = `<div class="opts ${f.inline?'inline':''}">`+ f.o.map(o=>
+      `<label class="opt ${o===v?'on '+tone(f,o):''}">
+         <input type="radio" name="${f.k}" data-k="${f.k}" value="${esc(o)}" ${o===v?'checked':''}>
+         <span>${esc(o)}</span></label>`).join('') +`</div>`;
+  } else if(f.t==='scale'){
+    ctrl = `<div class="scale">`+[1,2,3,4,5].map(n=>
+      `<label class="${String(n)===String(v)?'on':''}">
+         <input type="radio" name="${f.k}" data-k="${f.k}" value="${n}" ${String(n)===String(v)?'checked':''}>${n}</label>`
+      ).join('')+`</div><div class="scale-ends"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div>`;
+  } else if(f.t==='textarea'){
+    ctrl = `<textarea data-k="${f.k}" rows="3">${esc(v)}</textarea>`;
+  } else if(f.t==='money'){
+    ctrl = `<div class="prefix"><input type="number" inputmode="decimal" step="0.01" min="0"
+              data-k="${f.k}" value="${esc(v)}"></div>`;
+  } else {
+    const extra = f.t==='number' ? ` inputmode="numeric" min="${f.min??0}"${f.step?` step="${f.step}"`:''}` : '';
+    ctrl = `<input type="${f.t}" data-k="${f.k}" value="${esc(v)}"${extra}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
+  }
+
+  return `<div class="f ${invalid?'bad':''}" data-f="${f.k}">
+    <label class="lab">${esc(f.l)}${f.req?'<span class="req">*</span>':''}</label>
+    ${f.h?`<span class="hint">${esc(f.h)}</span>`:''}
+    <div class="ctrl">${ctrl}</div>
+    ${f.k==='valor_real'?signal():''}
+  </div>`;
+}
+
+function tone(f,o){
+  if(f.tone===1) return o==='Qualificado'?'ok':o==='Desqualificado'?'bad':'hold';
+  if(f.tone===2) return o==='Sim'?'ok':o==='Não'?'bad':'hold';
+  return '';
+}
+
+/* leitura ao vivo: o que o anúncio prometeu × o que o lead tem */
+function signal(){
+  const a = align();
+  if(!a) return '';
+  return `<div class="signal ${a.cls}" id="sig"><span class="tag">${a.tag}</span><span>${a.txt}</span></div>`;
+}
+function align(){
+  const faixa = state.faixa_anuncio, raw = state.valor_real;
+  if(raw===''||raw==null||isNaN(Number(raw))) return null;
+  const v = Number(raw);
+  if(state.anuncio_valor!=='Sim' || !faixa || !FAIXAS[faixa]){
+    return {cls:'', tag:'Real', txt:'Conta real de '+brl(v)+'. Sem faixa declarada no anúncio para comparar.'};
+  }
+  const [min,max] = FAIXAS[faixa];
+  if(v>=min && v<=max)
+    return {cls:'ok',tag:'Alinhado',txt:'O anúncio prometia '+faixa+' e o lead tem '+brl(v)+'. O criativo está atraindo quem promete.'};
+  if(v<min)
+    return {cls:'bad',tag:'Abaixo',txt:'O anúncio prometia '+faixa+', mas a conta real é '+brl(v)+'. O criativo está puxando público abaixo da faixa — candidato a ajuste de segmentação ou de copy.'};
+  return {cls:'warn',tag:'Acima',txt:'Conta real de '+brl(v)+', acima da faixa '+faixa+'. Lead melhor que o prometido — vale testar um criativo de faixa mais alta.'};
+}
+function brl(n){ return 'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+
+const REDRAW = new Set(['status','anuncio_valor','ultimo_lead']);
+
+function bind(st){
+  $('#main').querySelectorAll('[data-k]').forEach(el=>{
+    const k = el.dataset.k;
+    const ev = (el.tagName==='SELECT'||el.type==='radio'||el.type==='date') ? 'change' : 'input';
+    el.addEventListener(ev, ()=>{
+      state[k] = el.value;
+      if(k==='telefone'){ el.value = maskTel(el.value); state[k] = el.value; }
+      if(REDRAW.has(k)){ render(); return; }
+      if(el.type==='radio'){
+        const box = el.closest('.opts');
+        if(box) box.querySelectorAll('.opt').forEach(o=>{
+          const inp=o.querySelector('input'); o.className='opt'+(inp.checked?' on '+toneFor(st,k,inp.value):'');
+        });
+        const sc = el.closest('.scale');
+        if(sc) sc.querySelectorAll('label').forEach(o=>
+          o.classList.toggle('on', o.querySelector('input').checked));
+      }
+      if(k==='valor_real'){
+        const holder = $('#main').querySelector('[data-f="valor_real"]');
+        const old = holder.querySelector('#sig'); if(old) old.remove();
+        holder.insertAdjacentHTML('beforeend', signal());
+      }
+      const wrap = el.closest('.f'); if(wrap && String(el.value).trim()) wrap.classList.remove('bad');
+    });
+  });
+}
+function toneFor(st,k,val){ const f = st.fields.find(x=>x.k===k); return f?tone(f,val):''; }
+
+function maskTel(s){
+  const d = s.replace(/\D/g,'').slice(0,11);
+  if(d.length<=2) return d;
+  if(d.length<=6) return '('+d.slice(0,2)+') '+d.slice(2);
+  if(d.length<=10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+  return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+$('#btnBack').addEventListener('click',()=>{
+  if(finished) return;
+  const steps=visSteps(), i=steps.findIndex(s=>s.id===cur);
+  if(i>0){ showErrors=false; cur=steps[i-1].id; render(); }
+});
+
+$('#btnNext').addEventListener('click',()=>{
+  if(finished){ novoLead(); return; }
+  const steps=visSteps(), i=steps.findIndex(s=>s.id===cur), st=steps[i];
+  const faltando = visFields(st).filter(f=>f.req && !String(state[f.k]??'').trim());
+  if(faltando.length){
+    showErrors=true; render();
+    const first = $('#main').querySelector('.f.bad');
+    if(first) first.scrollIntoView({block:'center',behavior:'smooth'});
+    $('#errMsg').hidden=false;
+    return;
+  }
+  showErrors=false;
+  if(i===steps.length-1){ salvarLead(); return; }
+  cur=steps[i+1].id; render();
+});
+
+function salvarLead(){
+  const a = align();
+  const rec = Object.assign({}, state, {
+    _id: 'L'+Date.now().toString(36).toUpperCase(),
+    _ts: new Date().toISOString(),
+    alinhamento: a ? (a.tag==='Alinhado'?'Alinhado':a.tag==='Abaixo'?'Abaixo da faixa':a.tag==='Acima'?'Acima da faixa':'Sem faixa') : 'Sem valor',
+    dias_ate_contato: dias(state.data_entrada, state.data_contato)
+  });
+  leads.push(rec);
+  save(KEY,leads);
+  save(KEY_ID,{unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena});
+  finished=true; render();
+}
+function dias(a,b){
+  if(!a||!b) return '';
+  const d=(new Date(b)-new Date(a))/86400000;
+  return isNaN(d)?'':Math.round(d);
+}
+function novoLead(){
+  const keep = {unidade:state.unidade, responsavel:state.responsavel, quinzena:state.quinzena};
+  state = Object.assign({}, keep, {data_entrada:hoje()});
+  finished=false; cur='s2'; showErrors=false; render();
+}
+
+function renderDone(){
+  const last = leads[leads.length-1] || {};
+  const cls = last.status==='Qualificado'?'q':last.status==='Desqualificado'?'d':'a';
+  $('#rail').innerHTML = visSteps().map(()=>`<div class="cell done"></div>`).join('');
+  $('#railStep').textContent='Lead salvo';
+  $('#railTitle').textContent = last._id||'';
+  $('#main').innerHTML =
+    `<div class="saved">
+       <div class="big">${leads.length}</div>
+       <h1>Lead salvo</h1>
+       <p><strong>${esc(last.nome||'')}</strong> — <span class="chip ${cls}">${esc(last.status||'')}</span><br>
+          ${leads.length} lead${leads.length>1?'s':''} guardado${leads.length>1?'s':''} neste aparelho.
+          Ao terminar a quinzena, abra o Painel e envie o arquivo.</p>
+     </div>`;
+  $('#btnNext').textContent='Lançar próximo lead';
+  $('#btnBack').disabled=true;
+  $('#cnt').textContent=leads.length;
+}
+
+/* ============================================================
+   PAINEL
+   ============================================================ */
+$('#btnPanel').addEventListener('click',openPanel);
+$('#btnClose').addEventListener('click',closePanel);
+$('#scrim').addEventListener('click',closePanel);
+function openPanel(){ renderPanel(); $('#panel').classList.add('on'); $('#scrim').classList.add('on'); }
+function closePanel(){ $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); }
+
+function renderPanel(){
+  const n=leads.length;
+  const q=leads.filter(l=>l.status==='Qualificado').length;
+  const d=leads.filter(l=>l.status==='Desqualificado').length;
+  const fechou=leads.filter(l=>l.fechou==='Sim');
+  const contas=leads.map(l=>Number(l.valor_real)).filter(v=>v>0);
+  const media=contas.length?Math.round(contas.reduce((a,b)=>a+b,0)/contas.length):0;
+  const desalinhados=leads.filter(l=>l.alinhamento==='Abaixo da faixa').length;
+  const topMotivo=moda(leads.filter(l=>l.motivo).map(l=>l.motivo));
+  const topObjecao=moda(leads.filter(l=>l.objecao&&l.objecao!=='Sem objeção declarada').map(l=>l.objecao));
+
+  $('#panelBody').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="k">Leads lançados</div><div class="v">${n}</div>
+        <div class="s">${q} qualificados · ${d} desqualificados</div></div>
+      <div class="kpi hi"><div class="k">Taxa de qualificação</div>
+        <div class="v">${n?Math.round(q/n*100):0}%</div><div class="s">meta interna: acompanhar</div></div>
+      <div class="kpi"><div class="k">Conta média real</div><div class="v">${media?brl(media):'—'}</div>
+        <div class="s">${contas.length} lead${contas.length===1?'':'s'} com valor apurado</div></div>
+      <div class="kpi"><div class="k">Abaixo da faixa</div><div class="v">${desalinhados}</div>
+        <div class="s">anúncio prometeu mais que o real</div></div>
+    </div>
+
+    ${(topMotivo||topObjecao)?`<div class="block"><h3>Sinais da quinzena</h3>
+      ${topMotivo?`<div class="note"><strong>Maior motivo de perda:</strong> ${esc(topMotivo)}</div>`:''}
+      ${topObjecao?`<div class="note" style="margin-top:6px"><strong>Objeção mais frequente:</strong> ${esc(topObjecao)}</div>`:''}
+      ${fechou.length?`<div class="note" style="margin-top:6px"><strong>Vendas fechadas:</strong> ${fechou.length}</div>`:''}
+    </div>`:''}
+
+    <div class="block"><h3>Enviar para o marketing</h3>
+      <div class="rowbtns">
+        <button class="btn primary" id="expCsv" type="button">Baixar planilha (CSV)</button>
+        <button class="btn" id="expJson" type="button">Baixar backup (JSON)</button>
+      </div>
+      <div class="rowbtns" style="margin-top:8px">
+        <button class="btn" id="impBtn" type="button">Importar JSON de outra unidade</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json,.json" hidden>
+      <p class="note" style="margin-top:10px">Os leads ficam salvos só neste aparelho/navegador.
+        No fim da quinzena, baixe o CSV e mande para o marketing. O JSON serve para juntar
+        as unidades num arquivo só antes de exportar a planilha final.</p>
+    </div>
+
+    <div class="block"><h3>Links por unidade (WhatsApp)</h3>
+      ${CFG.unidades.map(u=>`<div class="linkline"><span>${esc(u)}</span>
+        <button type="button" data-u="${esc(u)}">Copiar</button></div>`).join('')}
+      <p class="note" style="margin-top:10px">O link já chega com unidade e quinzena preenchidas
+        para quem abrir.</p>
+    </div>
+
+    <div class="block"><h3>Últimos lançamentos</h3>
+      ${n?leads.slice(-12).reverse().map(l=>`<div class="lead">
+        <span class="chip ${l.status==='Qualificado'?'q':l.status==='Desqualificado'?'d':'a'}">${esc((l.status||'?').slice(0,3))}</span>
+        <span class="nm">${esc(l.nome||'(sem nome)')}</span>
+        <span class="mt">${l.valor_real?brl(l.valor_real):'—'}</span>
+      </div>`).join(''):'<p class="note">Nenhum lead lançado ainda.</p>'}
+      ${n?`<div class="rowbtns" style="margin-top:12px">
+        <button class="btn" id="delLast" type="button">Apagar último lead</button>
+        <button class="btn" id="delAll" type="button">Limpar tudo</button></div>`:''}
+    </div>`;
+
+  $('#expCsv').addEventListener('click',()=>baixar(csv(),'leads-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
+  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(leads,null,1),'leads-'+slug(state.unidade||'evosolar')+'.json','application/json'));
+  $('#impBtn').addEventListener('click',()=>$('#impFile').click());
+  $('#impFile').addEventListener('change',importar);
+  $('#panelBody').querySelectorAll('[data-u]').forEach(b=>
+    b.addEventListener('click',()=>copiar(linkDe(b.dataset.u))));
+  const dl=$('#delLast'), da=$('#delAll');
+  if(dl) dl.addEventListener('click',()=>{
+    if(!confirm('Apagar o último lead lançado?')) return;
+    leads.pop(); save(KEY,leads); renderPanel(); $('#cnt').textContent=leads.length; toast('Último lead apagado');
+  });
+  if(da) da.addEventListener('click',()=>{
+    if(!confirm('Apagar TODOS os '+leads.length+' leads deste aparelho? Baixe o CSV antes.')) return;
+    leads=[]; save(KEY,leads); renderPanel(); $('#cnt').textContent=0; toast('Tudo apagado');
+  });
+}
+
+function moda(arr){
+  if(!arr.length) return '';
+  const c={}; arr.forEach(x=>c[x]=(c[x]||0)+1);
+  const top = Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+  return top+' ('+c[top]+'×)';
+}
+function slug(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'evosolar'; }
+
+function linkDe(u){
+  const base = location.origin + location.pathname;
+  return base+'?unidade='+encodeURIComponent(u)+'&quinzena='+encodeURIComponent(state.quinzena||CFG.quinzenas[0]);
+}
+
+/* ---- CSV ---- */
+const COLS = (()=>{
+  const c=[{k:'_id',l:'ID'},{k:'_ts',l:'Registrado em'}];
+  STEPS.forEach(s=>s.fields.forEach(f=>c.push({k:f.k,l:f.l})));
+  c.push({k:'alinhamento',l:'Anúncio × conta real'},{k:'dias_ate_contato',l:'Dias até o contato'});
+  return c;
+})();
+function csv(){
+  const cel = v => { const s=String(v??''); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  const head = COLS.map(c=>cel(c.l)).join(';');
+  const body = leads.map(l=>COLS.map(c=>cel(l[c.k])).join(';')).join('\r\n');
+  return '﻿'+head+'\r\n'+body;
+}
+
+async function baixar(txt,nome,mime){
+  if(window.claude && window.claude.downloads){
+    try{ await window.claude.downloads.save({filename:nome,data:txt}); toast('Arquivo salvo'); return; }
+    catch(e){
+      if(e && e.code==='declined') return;
+      if(e && (e.code==='extension_not_enabled'||e.code==='rejected_extension')){
+        try{ await window.claude.downloads.save({filename:nome.replace(/\.csv$/,'.txt'),data:txt});
+             toast('Salvo como .txt — renomeie para .csv'); return; }catch(e2){ if(e2&&e2.code==='declined') return; }
+      }
+    }
+  }
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:mime+';charset=utf-8'}));
+    a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('Arquivo baixado');
+  }catch(e){ toast('Não foi possível baixar aqui'); }
+}
+
+function importar(ev){
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const novos = JSON.parse(fr.result);
+      if(!Array.isArray(novos)) throw 0;
+      const ids = new Set(leads.map(l=>l._id));
+      let add=0;
+      novos.forEach(l=>{ if(l && !ids.has(l._id)){ leads.push(l); ids.add(l._id); add++; } });
+      save(KEY,leads); renderPanel(); $('#cnt').textContent=leads.length;
+      toast(add+' lead'+(add===1?'':'s')+' importado'+(add===1?'':'s'));
+    }catch(e){ toast('Arquivo inválido'); }
+  };
+  fr.readAsText(file);
+  ev.target.value='';
+}
+
+function copiar(txt){
+  const ok = ()=>toast('Link copiado');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok,()=>fallback());
+  } else fallback();
+  function fallback(){
+    const ta=document.createElement('textarea'); ta.value=txt;
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('Copie manualmente'); }
+    ta.remove();
+  }
+}
+
+let tt;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+seed();
+render();
+</script>
+
+</body>
+</html>
