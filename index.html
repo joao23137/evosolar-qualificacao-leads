@@ -317,10 +317,6 @@ const CFG = {
            'Sem condição financeira','Lead duplicado (já estava na base)',
            'Contato inválido / número não existe','Menor de idade ou dado falso',
            'Concorrente ou curioso do setor'],
-  objecoes:['Valor do investimento alto','Prazo de retorno longo demais',
-            'Desconfiança da empresa / medo de golpe','Quer esperar / decidir depois',
-            'Está comparando com concorrente','Dúvida sobre telhado ou estrutura','Vai mudar de imóvel',
-            'Cônjuge ou sócio não aprovou','Dúvida técnica não resolvida'],
 
   /* Destinos de gravação. Preencha para valer em TODOS os aparelhos.
      Cada pessoa também pode colar no Painel > Configurar envio (vale só no aparelho dela). */
@@ -341,7 +337,8 @@ const FAIXA_CRIATIVO = {
 const STEPS = [
 
 { id:'s1', n:'1', title:'Identificação',
-  help:'Um relatório por unidade, por quinzena. Se recebeu link pronto, confira e siga.',
+  help:'Um relatório por unidade, por quinzena. Todos os números saem do Visol — '+
+       'filtre os leads da quinzena que vieram de tráfego pago e transcreva.',
   fields:[
     {k:'unidade',t:'select',o:CFG.unidades,l:'Unidade',req:1},
     {k:'responsavel',t:'text',l:'Quem está preenchendo',req:1},
@@ -393,39 +390,22 @@ const STEPS = [
   check:cheqLinhas },
 
 { id:'s6', n:'6', title:'Motivos de perda',
-  help:'Quantos leads caíram por cada motivo. É o campo que corrige segmentação e criativo.',
+  help:'Quantos leads caíram por cada motivo, conforme registrado no Visol. '+
+       'É o campo que corrige segmentação e criativo.',
   fields:[
     {k:'motivos',t:'counts',o:CFG.motivos,l:'Motivo da desqualificação',req:1}
   ],
   check:cheqMotivos },
 
-{ id:'s7', n:'7', title:'Objeções que apareceram',
-  help:'Entre quem tinha perfil, o que travou a conversa. Opcional, mas é o que orienta a copy.',
+{ id:'s7', n:'7', title:'Resultado comercial',
+  help:'Os números de fechamento da quinzena, como estão no CRM.',
   fields:[
-    {k:'objecoes',t:'counts',o:CFG.objecoes,l:'Objeção apresentada'}
-  ],
-  check:cheqObjecoes },
-
-{ id:'s8', n:'8', title:'Avanço comercial',
-  fields:[
-    {k:'visitas',t:'int',l:'Visitas técnicas realizadas',req:1},
     {k:'propostas',t:'int',l:'Propostas enviadas',req:1},
     {k:'vendas',t:'int',l:'Vendas fechadas',req:1},
     {k:'receita',t:'money',l:'Receita fechada na quinzena (R$)',
      h:'Soma dos contratos assinados. Em branco se não fechou.'}
   ],
-  check:cheqComercial },
-
-{ id:'s9', n:'9', title:'Leitura da quinzena',
-  help:'Onde você conta o que o número não mostra. Tudo opcional.',
-  fields:[
-    {k:'qualidade_mudou',t:'radio',inline:1,l:'A qualidade dos leads mudou em relação à quinzena anterior?',
-     o:['Melhor','Igual','Pior','Não sei comparar']},
-    {k:'comentario',t:'textarea',l:'Por que mudou, em uma linha'},
-    {k:'cidades_fora',t:'textarea',l:'Apareceu lead de cidade que vocês não atendem? Quais?'},
-    {k:'fora_visol',t:'textarea',l:'Algum lead atendido que NÃO está no Visol? Por quê?'},
-    {k:'observacoes',t:'textarea',l:'Observações livres'}
-  ]}
+  check:cheqComercial }
 ];
 
 /* ============================================================
@@ -444,7 +424,7 @@ function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} 
 function seed(){
   const ident = load(KEY_ID,{}), rascunho = load(KEY_DRAFT,null);
   const p = new URLSearchParams(location.search);
-  state = rascunho || {faixas:{},motivos:{},objecoes:{},linhas:[novaLinha()]};
+  state = rascunho || {faixas:{},motivos:{},linhas:[novaLinha()]};
   if(p.get('unidade'))  state.unidade  = p.get('unidade');
   if(p.get('quinzena')) state.quinzena = p.get('quinzena');
   if(p.get('resp'))     state.responsavel = p.get('resp');
@@ -453,7 +433,6 @@ function seed(){
   state.quinzena    = state.quinzena    || ident.quinzena || CFG.quinzenas[0];
   if(!state.faixas) state.faixas={};
   if(!state.motivos) state.motivos={};
-  if(!state.objecoes) state.objecoes={};
   if(!state.linhas || !state.linhas.length) state.linhas=[novaLinha()];
 }
 function novaLinha(){ return {campanha:'',conjunto:'',criativo:'',leads:'',qualificados:'',conta_media:''}; }
@@ -514,12 +493,6 @@ function cheqMotivos(){
   if(s===d) return sinal('ok','Fecha','Os '+d+' desqualificados estão todos com motivo.');
   if(s<d)  return sinal('bad','Faltam',(d-s)+' desqualificado(s) sem motivo apontado. Os motivos somam '+s+' e você marcou '+d+'.');
   return sinal('bad','Sobram','Os motivos somam '+s+', mais que os '+d+' desqualificados.');
-}
-function cheqObjecoes(){
-  const s=soma(state.objecoes);
-  if(!s) return null;
-  const base=num(state.qualificados)+num(state.em_andamento);
-  return sinal('info','Objeções','Somam '+s+' registro(s)'+(base?' entre '+base+' leads com perfil':'')+'. Um lead pode ter mais de uma.');
 }
 function cheqComercial(){
   const v=num(state.vendas), r=num(state.receita), q=num(state.qualificados);
@@ -786,7 +759,6 @@ function salvar(){
     leads_desalinhados: linhasOk.filter(l=>(alinhamento(l)||{}).tag==='Abaixo')
                                 .reduce((a,l)=>a+num(l.leads),0),
     motivo_top:   topDe(state.motivos),
-    objecao_top:  topDe(state.objecoes),
     _sheets:0, _sup:0
   });
 
@@ -807,7 +779,7 @@ function topDe(o){
 
 function novoRelatorio(){
   const keep={unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena};
-  state=Object.assign({},keep,{faixas:{},motivos:{},objecoes:{},linhas:[novaLinha()]});
+  state=Object.assign({},keep,{faixas:{},motivos:{},linhas:[novaLinha()]});
   finished=false; cur='s1'; showErrors=false; guardaRascunho(); render();
 }
 
@@ -1013,11 +985,10 @@ const COLS = (()=>{
          {k:'ticket_medio',l:'Ticket médio (R$)'},
          {k:'leads_desalinhados',l:'Leads abaixo da faixa prometida'},
          {k:'motivo_top',l:'Maior motivo de perda'},
-         {k:'objecao_top',l:'Objeção mais frequente'},
          {k:'qtd_criativos',l:'Criativos reportados'});
   return c;
 })();
-function rotulo(k){ return k==='motivos'?'Perda':k==='objecoes'?'Objeção':'Faixa'; }
+function rotulo(k){ return k==='motivos'?'Perda':'Faixa'; }
 
 const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'unidade',l:'Unidade'},{k:'quinzena',l:'Quinzena'},
   {k:'campanha',l:'Campanha'},{k:'conjunto',l:'Conjunto'},{k:'criativo',l:'Criativo'},
@@ -1103,7 +1074,7 @@ function toast(msg){
    ============================================================ */
 const SYNC_KEY='evosolar_sync_v2';
 const NUMS=['recebidos','contatados','nao_responderam','numero_invalido','qualificados','em_andamento',
-            'desqualificados','conta_media','visitas','propostas','vendas','receita','taxa_contato',
+            'desqualificados','conta_media','propostas','vendas','receita','taxa_contato',
             'taxa_qualificacao','taxa_perda','taxa_fechamento','ticket_medio','leads_desalinhados'];
 
 let SYNC = (()=>{
@@ -1119,9 +1090,9 @@ const pendentes = () => relatorios.filter(r => (temSheets()&&!r._sheets) || (tem
 
 function paraBanco(r){
   const o={relatorio_id:r._id, registrado_em:r._ts, raw:r,
-           faixas:r.faixas||{}, motivos:r.motivos||{}, objecoes:r.objecoes||{}};
+           faixas:r.faixas||{}, motivos:r.motivos||{}};
   Object.keys(r).forEach(k=>{
-    if(k[0]==='_' || k==='linhas' || k==='faixas' || k==='motivos' || k==='objecoes') return;
+    if(k[0]==='_' || k==='linhas' || k==='faixas' || k==='motivos') return;
     let v=r[k];
     if(v===''||v==null){ o[k]=null; return; }
     if(NUMS.indexOf(k)>=0){ v=Number(v); o[k]=isNaN(v)?null:v; return; }

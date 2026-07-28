@@ -47,24 +47,14 @@ create table if not exists public.relatorios (
   conta_media       numeric(12,2),
   faixas            jsonb,        -- {"Até R$ 300": 4, "R$ 500 a R$ 1.000": 11}
 
-  -- 6 e 7 · diagnóstico
+  -- 6 · diagnóstico de perda
   motivos           jsonb,        -- {"Conta abaixo do mínimo viável": 7}
-  objecoes          jsonb,
   motivo_top        text,
-  objecao_top       text,
 
-  -- 8 · comercial
-  visitas           integer,
+  -- 7 · comercial
   propostas         integer,
   vendas            integer,
   receita           numeric(12,2),
-
-  -- 9 · leitura qualitativa
-  qualidade_mudou   text,
-  comentario        text,
-  cidades_fora      text,
-  fora_visol        text,
-  observacoes       text,
 
   -- calculados pelo formulário
   taxa_contato        integer,
@@ -193,17 +183,6 @@ from public.relatorios r,
 group by 1,2,3
 order by 4 desc;
 
--- Objeções mais frequentes: insumo direto para copy
-create or replace view public.v_objecoes as
-select
-  r.quinzena,
-  o.key                         as objecao,
-  sum((o.value)::int)           as ocorrencias
-from public.relatorios r,
-     jsonb_each(coalesce(r.objecoes,'{}'::jsonb)) o
-group by 1,2
-order by 3 desc;
-
 -- Distribuição real de conta de luz: compare com a faixa que os anúncios prometem
 create or replace view public.v_faixas_conta as
 select
@@ -244,7 +223,6 @@ select
   recebidos,
   taxa_qualificacao,
   conta_media,
-  qualidade_mudou,
   taxa_qualificacao - lag(taxa_qualificacao) over (partition by unidade order by registrado_em)
     as variacao_qualificacao,
   conta_media - lag(conta_media) over (partition by unidade order by registrado_em)
