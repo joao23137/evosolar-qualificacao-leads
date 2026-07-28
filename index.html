@@ -392,7 +392,6 @@ const STEPS = [
   fields:[
     {k:'valor_real',t:'money',min:0,l:'Valor real da conta de luz (R$)',req:1,
      h:'O valor confirmado no atendimento, não o declarado no anúncio. Use 0 se não apurou.'},
-    {k:'consumo_kwh',t:'number',min:0,l:'Consumo médio mensal (kWh) — se souber'},
     {k:'concessionaria',t:'select',o:CFG.concessionarias,l:'Concessionária',req:1},
     {k:'status',t:'radio',l:'Status do lead',req:1,tone:1,
      o:['Qualificado','Em andamento','Desqualificado']}
@@ -418,20 +417,12 @@ const STEPS = [
      o:['Sim, decide sozinho','Decide junto com cônjuge','Decide junto com sócio','Não é o decisor']},
     {k:'telhado',t:'radio',inline:1,l:'Tipo de telhado',req:1,
      o:['Cerâmico','Metálico','Fibrocimento','Laje','Solo / terreno','Não apurado']},
-    {k:'estrutura',t:'radio',l:'Condição da estrutura',req:1,
-     o:['Boa, instala sem reforço','Precisa reforço ou reforma','Sombreamento parcial','Não apurado']},
-    {k:'padrao',t:'radio',inline:1,l:'Padrão de energia',req:1,
-     o:['Monofásico','Bifásico','Trifásico','Não sei']},
     {k:'segmento',t:'text',l:'Segmento de atuação (se comercial, rural ou industrial)'},
     {k:'motivacao',t:'radio',l:'Motivação principal declarada pelo lead',req:1,
      o:['Reduzir o valor da conta','Independência da concessionária','Valorização do patrimônio',
         'Proteção contra queda de energia','Sustentabilidade','Indicação de conhecido que instalou']},
     {k:'urgencia',t:'radio',l:'Urgência declarada',req:1,
      o:['Quer fechar este mês','Nos próximos 3 meses','Ainda este ano','Só pesquisando, sem prazo']},
-    {k:'pagamento',t:'radio',inline:1,l:'Forma de pagamento pretendida',req:1,
-     o:['À vista','Financiamento bancário','Cartão / parcelado','Consórcio','Não definido']},
-    {k:'credito',t:'radio',inline:1,l:'Situação do crédito',req:1,
-     o:['Aprovado','Em análise','Reprovado','Não se aplica (à vista)','Não avaliado']},
     {k:'nota',t:'scale',l:'Nota de qualidade do lead',req:1,ends:['Muito ruim','Excelente']}
   ]},
 
@@ -440,14 +431,11 @@ const STEPS = [
     {k:'visita',t:'radio',inline:1,l:'Fez visita técnica?',req:1,o:['Sim','Agendada','Não']},
     {k:'proposta',t:'radio',inline:1,l:'Enviou proposta / orçamento?',req:1,o:['Sim','Não','Em elaboração']},
     {k:'valor_proposta',t:'money',l:'Valor da proposta (R$)',h:'Em branco se não houve proposta.'},
-    {k:'potencia',t:'number',step:'0.01',l:'Potência proposta (kWp)'},
     {k:'produto',t:'radio',inline:1,l:'Produto proposto',
      o:['On-grid','Híbrido com bateria','BESS','EvoFlex','Zero Grid','Usina de investimento']},
     {k:'fechou',t:'radio',inline:1,l:'Fechou venda?',req:1,tone:2,o:['Sim','Não','Em negociação']},
     {k:'valor_fechado',t:'money',l:'Valor fechado (R$)',h:'Em branco se não fechou.'},
-    {k:'objecao',t:'select',o:CFG.objecoes,l:'Objeção principal apresentada',req:1},
-    {k:'concorrente',t:'text',l:'Concorrente citado pelo lead'},
-    {k:'preco_concorrente',t:'money',l:'Preço do concorrente, se citado (R$)'}
+    {k:'objecao',t:'select',o:CFG.objecoes,l:'Objeção principal apresentada',req:1}
   ]},
 
 { id:'s8', n:'8', title:'Leitura da quinzena',
@@ -461,7 +449,6 @@ const STEPS = [
     {k:'comentario',t:'textarea',l:'Comente em uma linha',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
     {k:'cidades_fora',t:'textarea',l:'Apareceu lead de cidade que vocês não atendem? Quais?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
     {k:'fora_visol',t:'textarea',l:'Algum lead atendido que NÃO está no Visol? Por quê?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
-    {k:'mudaria',t:'textarea',l:'O que você mudaria nos anúncios, se pudesse?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
     {k:'observacoes',t:'textarea',l:'Observações livres',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')}
   ]}
 ];
@@ -932,8 +919,7 @@ function toast(msg){
    SINCRONIZAÇÃO — local primeiro, envio depois
    ============================================================ */
 const SYNC_KEY='evosolar_sync_v1';
-const NUMS=['tentativas','valor_real','consumo_kwh','nota','valor_proposta','potencia',
-            'valor_fechado','preco_concorrente','dias_ate_contato'];
+const NUMS=['tentativas','valor_real','nota','valor_proposta','valor_fechado','dias_ate_contato'];
 
 let SYNC = (()=>{
   const local = load(SYNC_KEY,{}), out = Object.assign({supTable:'leads'}, CFG.sync||{});

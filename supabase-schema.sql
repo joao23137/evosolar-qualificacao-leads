@@ -52,7 +52,6 @@ create table if not exists public.leads (
 
   -- 5 · triagem
   valor_real        numeric(12,2),                   -- conta de luz apurada no atendimento
-  consumo_kwh       numeric(12,2),
   concessionaria    text,
   status            text,
 
@@ -66,26 +65,19 @@ create table if not exists public.leads (
   proprietario      text,
   decisor           text,
   telhado           text,
-  estrutura         text,
-  padrao            text,
   segmento          text,
   motivacao         text,
   urgencia          text,
-  pagamento         text,
-  credito           text,
   nota              integer,
 
   -- 7 · avanço comercial
   visita            text,
   proposta          text,
   valor_proposta    numeric(12,2),
-  potencia          numeric(10,2),
   produto           text,
   fechou            text,
   valor_fechado     numeric(12,2),
   objecao           text,
-  concorrente       text,
-  preco_concorrente numeric(12,2),
 
   -- 8 · leitura da quinzena
   ultimo_lead       text,
@@ -94,7 +86,6 @@ create table if not exists public.leads (
   comentario        text,
   cidades_fora      text,
   fora_visol        text,
-  mudaria           text,
   observacoes       text,
 
   -- calculados pelo formulário
@@ -191,11 +182,11 @@ order by 1,2;
 -- Perfil do lead que fecha — insumo para público semelhante no Meta
 create or replace view public.v_perfil_que_fecha as
 select
-  tipo_imovel, padrao, motivacao, urgencia, pagamento,
+  tipo_imovel, proprietario, decisor, motivacao, urgencia,
   count(*)                                                     as vendas,
   round(avg(valor_real), 2)                                    as conta_media,
   round(avg(valor_fechado), 2)                                 as ticket_medio,
-  round(avg(potencia), 2)                                      as kwp_medio
+  round(avg(nota), 1)                                          as nota_media
 from public.leads
 where fechou = 'Sim'
 group by 1,2,3,4,5
