@@ -1,7 +1,14 @@
 /**
  * ============================================================
- * EVOSOLAR — Recebedor de leads do formulário → Google Sheets
+ * EVOSOLAR — Recebedor do relatório da quinzena → Google Sheets
  * ============================================================
+ *
+ * Grava em duas abas:
+ *   "Consolidado"  1 linha por unidade × quinzena
+ *   "Criativos"    1 linha por criativo de cada relatório
+ *
+ * Reenvio do mesmo relatório ATUALIZA a linha, não duplica.
+ * Isso permite ao comercial corrigir um número e reenviar.
  *
  * COMO PUBLICAR (5 minutos, uma única vez)
  *
@@ -10,10 +17,10 @@
  * 3. Troque o TOKEN abaixo por uma senha sua (qualquer texto)
  * 4. Salve. Rode a função  criarPlanilha()  uma vez
  *    - autorize quando pedir (é a sua própria conta)
- *    - o ID da planilha aparece nos Registros e já fica salvo
+ *    - o link da planilha aparece nos Registros
  * 5. Implantar > Nova implantação > tipo: App da Web
- *    - Executar como:            Eu
- *    - Quem pode acessar:        Qualquer pessoa
+ *    - Executar como:      Eu
+ *    - Quem pode acessar:  Qualquer pessoa
  *    - Implantar > copie a URL que termina em /exec
  * 6. Me mande essa URL e o TOKEN que eu fixo no formulário
  *
@@ -23,10 +30,11 @@
  */
 
 var TOKEN = 'troque-esta-senha';
-var NOME_ABA = 'Leads';
+var ABA_CONSOLIDADO = 'Consolidado';
+var ABA_CRIATIVOS = 'Criativos';
 
 // ============================================================
-// RECEBE OS LEADS
+// RECEBE O RELATÓRIO
 // ============================================================
 
 function doPost(e) {
@@ -45,42 +53,19 @@ function doPost(e) {
       return resposta({ ok: false, error: 'token invalido' });
     }
 
-    var leads = body.leads || [];
-    if (!leads.length) return resposta({ ok: true, gravados: 0, repetidos: 0 });
+    var rels = body.relatorios || [];
+    var cris = body.criativos || [];
+    if (!rels.length) return resposta({ ok: true, gravados: 0, atualizados: 0 });
 
-    var aba = abaLeads(body.cols);
-    var cols = colunasAtuais(aba);
+    var res = gravarConsolidado(rels, body.cols || []);
+    var nCri = gravarCriativos(cris, body.colsCriativos || [], rels);
 
-    // deduplicação: coluna ID (A) já existente
-    var jaTem = {};
-    var ultima = aba.getLastRow();
-    if (ultima > 1) {
-      aba.getRange(2, 1, ultima - 1, 1).getValues().forEach(function (r) {
-        if (r[0]) jaTem[String(r[0])] = true;
-      });
-    }
-
-    var novas = [], repetidos = 0;
-
-    leads.forEach(function (lead) {
-      var id = String(lead._id || '');
-      if (!id || jaTem[id]) { repetidos++; return; }
-      jaTem[id] = true;
-
-      var linha = cols.map(function (c) {
-        if (c.k === '_id') return id;
-        if (c.k === '_ts') return lead._ts || '';
-        var v = lead[c.k];
-        return (v === undefined || v === null) ? '' : v;
-      });
-      novas.push(linha);
+    return resposta({
+      ok: true,
+      gravados: res.novos,
+      atualizados: res.atualizados,
+      criativos: nCri
     });
-
-    if (novas.length) {
-      aba.getRange(aba.getLastRow() + 1, 1, novas.length, cols.length).setValues(novas);
-    }
-
-    return resposta({ ok: true, gravados: novas.length, repetidos: repetidos });
 
   } catch (err) {
     return resposta({ ok: false, error: String(err) });
@@ -91,7 +76,84 @@ function doPost(e) {
 
 // teste de conexão usado pelo botão "Só testar" do formulário
 function doGet() {
-  return resposta({ ok: true, servico: 'evosolar-leads', planilha: !!idPlanilha() });
+  return resposta({ ok: true, servico: 'evosolar-relatorios', planilha: !!idPlanilha() });
+}
+
+// ============================================================
+// ABA CONSOLIDADO — 1 linha por unidade × quinzena
+// ============================================================
+
+function gravarConsolidado(rels, cols) {
+
+  var aba = pegarAba(ABA_CONSOLIDADO, cols, 'COLS');
+  var chaves = chavesDe('COLS', aba);
+
+  // mapa ID -> número da linha
+  var ondeEsta = {};
+  var ultima = aba.getLastRow();
+  if (ultima > 1) {
+    aba.getRange(2, 1, ultima - 1, 1).getValues().forEach(function (r, i) {
+      if (r[0]) ondeEsta[String(r[0])] = i + 2;
+    });
+  }
+
+  var novos = 0, atualizados = 0;
+
+  rels.forEach(function (rel) {
+    var id = String(rel._id || '');
+    if (!id) return;
+
+    var linha = chaves.map(function (k) {
+      var v = rel[k];
+      return (v === undefined || v === null) ? '' : v;
+    });
+
+    if (ondeEsta[id]) {
+      aba.getRange(ondeEsta[id], 1, 1, linha.length).setValues([linha]);
+      atualizados++;
+    } else {
+      aba.appendRow(linha);
+      ondeEsta[id] = aba.getLastRow();
+      novos++;
+    }
+  });
+
+  return { novos: novos, atualizados: atualizados };
+}
+
+// ============================================================
+// ABA CRIATIVOS — 1 linha por criativo
+// ============================================================
+
+function gravarCriativos(cris, cols, rels) {
+
+  if (!cris.length) return 0;
+
+  var aba = pegarAba(ABA_CRIATIVOS, cols, 'COLS_CRI');
+  var chaves = chavesDe('COLS_CRI', aba);
+
+  // apaga as linhas dos relatórios que estão sendo reenviados,
+  // para o criativo removido pelo comercial não ficar sobrando
+  var ids = {};
+  rels.forEach(function (r) { if (r._id) ids[String(r._id)] = true; });
+
+  var ultima = aba.getLastRow();
+  if (ultima > 1) {
+    var idsNaPlanilha = aba.getRange(2, 1, ultima - 1, 1).getValues();
+    for (var i = idsNaPlanilha.length - 1; i >= 0; i--) {
+      if (ids[String(idsNaPlanilha[i][0])]) aba.deleteRow(i + 2);
+    }
+  }
+
+  var linhas = cris.map(function (c) {
+    return chaves.map(function (k) {
+      var v = c[k];
+      return (v === undefined || v === null) ? '' : v;
+    });
+  });
+
+  aba.getRange(aba.getLastRow() + 1, 1, linhas.length, chaves.length).setValues(linhas);
+  return linhas.length;
 }
 
 // ============================================================
@@ -99,13 +161,13 @@ function doGet() {
 // ============================================================
 
 function criarPlanilha() {
-  var ss = SpreadsheetApp.create('Leads · Qualificação Tráfego Pago — Evosolar');
+  var ss = SpreadsheetApp.create('Relatórios · Tráfego Pago — Evosolar');
   PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
-  var aba = ss.getSheets()[0];
-  aba.setName(NOME_ABA);
+  ss.getSheets()[0].setName(ABA_CONSOLIDADO);
+  ss.insertSheet(ABA_CRIATIVOS);
   Logger.log('=========================================');
   Logger.log('Planilha criada: ' + ss.getUrl());
-  Logger.log('ID salvo nas propriedades do script.');
+  Logger.log('Abas: ' + ABA_CONSOLIDADO + ' e ' + ABA_CRIATIVOS);
   Logger.log('Agora faça: Implantar > Nova implantação > App da Web.');
   Logger.log('=========================================');
 }
@@ -114,28 +176,29 @@ function idPlanilha() {
   return PropertiesService.getScriptProperties().getProperty('SHEET_ID');
 }
 
-function abaLeads(colsDoForm) {
+function pegarAba(nome, cols, propKey) {
   var id = idPlanilha();
   if (!id) throw new Error('rode criarPlanilha() primeiro');
 
   var ss = SpreadsheetApp.openById(id);
-  var aba = ss.getSheetByName(NOME_ABA) || ss.insertSheet(NOME_ABA);
+  var aba = ss.getSheetByName(nome) || ss.insertSheet(nome);
 
   // primeira gravação: escreve o cabeçalho que o formulário mandou
-  if (aba.getLastRow() === 0 && colsDoForm && colsDoForm.length) {
-    var titulos = colsDoForm.map(function (c) { return c.l; });
+  if (aba.getLastRow() === 0 && cols.length) {
+    var titulos = cols.map(function (c) { return c.l; });
     aba.getRange(1, 1, 1, titulos.length).setValues([titulos]).setFontWeight('bold');
     aba.setFrozenRows(1);
     PropertiesService.getScriptProperties()
-      .setProperty('COLS', JSON.stringify(colsDoForm.map(function (c) { return c.k; })));
+      .setProperty(propKey, JSON.stringify(cols.map(function (c) { return c.k; })));
   }
   return aba;
 }
 
-function colunasAtuais(aba) {
-  var chaves = JSON.parse(PropertiesService.getScriptProperties().getProperty('COLS') || '[]');
-  var titulos = aba.getRange(1, 1, 1, Math.max(aba.getLastColumn(), 1)).getValues()[0];
-  return titulos.map(function (t, i) { return { l: t, k: chaves[i] || t }; });
+function chavesDe(propKey, aba) {
+  var salvas = JSON.parse(PropertiesService.getScriptProperties().getProperty(propKey) || '[]');
+  if (salvas.length) return salvas;
+  // fallback: usa o próprio título da coluna como chave
+  return aba.getRange(1, 1, 1, Math.max(aba.getLastColumn(), 1)).getValues()[0];
 }
 
 function resposta(obj) {
@@ -151,8 +214,9 @@ function verStatus() {
   var id = idPlanilha();
   if (!id) { Logger.log('Nenhuma planilha criada ainda. Rode criarPlanilha().'); return; }
   var ss = SpreadsheetApp.openById(id);
-  var aba = ss.getSheetByName(NOME_ABA);
   Logger.log('Planilha: ' + ss.getUrl());
-  Logger.log('Leads gravados: ' + Math.max(0, aba.getLastRow() - 1));
-  Logger.log('Colunas: ' + aba.getLastColumn());
+  [ABA_CONSOLIDADO, ABA_CRIATIVOS].forEach(function (nome) {
+    var aba = ss.getSheetByName(nome);
+    Logger.log(nome + ': ' + (aba ? Math.max(0, aba.getLastRow() - 1) + ' linha(s)' : 'não existe'));
+  });
 }

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0E1220">
 </head>
-<body><title>Qualificação de Leads · Tráfego Pago — Evosolar</title>
+<body><title>Relatório da Quinzena · Tráfego Pago — Evosolar</title>
 <style>
   :root{
     --bg:#EEF0F5; --surface:#FFFFFF; --surface-2:#F6F7FA;
@@ -63,14 +63,10 @@
 
   .wrap{max-width:660px;margin:0 auto;padding:0 16px 132px}
 
-  /* ---- topo ---- */
-  header.top{position:sticky;top:0;z-index:20;background:var(--bg);
-    border-bottom:1px solid var(--line-soft)}
-  .top-in{max-width:660px;margin:0 auto;padding:12px 16px 10px;
-    display:flex;flex-direction:column;gap:10px}
+  header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+  .top-in{max-width:660px;margin:0 auto;padding:12px 16px 10px;display:flex;flex-direction:column;gap:10px}
   .brandrow{display:flex;align-items:center;gap:10px}
-  .mark{width:22px;height:22px;flex:none;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);
-    gap:2px;transform:rotate(0deg)}
+  .mark{width:22px;height:22px;flex:none;display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:2px}
   .mark i{background:var(--accent);border-radius:1.5px;display:block}
   .mark i:nth-child(2),.mark i:nth-child(3){opacity:.45}
   .brand{font-size:13px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
@@ -82,36 +78,32 @@
   .icon-btn:hover{border-color:var(--accent)}
   .icon-btn b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}
 
-  /* trilho de células (uma célula por etapa visível) */
-  .rail{display:flex;gap:3px;align-items:stretch}
-  .cell{flex:1;height:6px;background:var(--cell-off);border-radius:2px;position:relative}
-  .cell.done{background:var(--accent);opacity:.55}
-  .cell.now{background:var(--accent)}
+  .rail{display:flex;gap:3px}
+  .cell{flex:1;height:6px;background:var(--cell-off);border-radius:2px}
+  .cell.feito{background:var(--accent);opacity:.55}
+  .cell.agora{background:var(--accent)}
   .rail-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-  .rail-step{font-family:var(--mono);font-size:11.5px;color:var(--muted);
-    font-variant-numeric:tabular-nums;letter-spacing:.02em}
-  .rail-title{font-size:12.5px;font-weight:650;letter-spacing:.02em}
+  .rail-step{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rail-title{font-size:12.5px;font-weight:650}
 
-  /* ---- seções ---- */
   .sec-head{padding:22px 0 4px}
   .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--accent);font-weight:600}
-  h1{font-size:25px;line-height:1.18;margin:6px 0 0;font-weight:660;letter-spacing:-.02em;
-    text-wrap:balance}
+  h1{font-size:25px;line-height:1.18;margin:6px 0 0;font-weight:660;letter-spacing:-.02em;text-wrap:balance}
   .sec-help{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:60ch}
 
   .fields{display:flex;flex-direction:column;gap:14px;margin-top:20px}
   .f{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
     padding:13px 14px 14px}
   .f.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
-  .lab{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .lab{display:block;font-size:14.5px;font-weight:600}
   .lab .req{color:var(--accent);margin-left:3px}
   .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
   .ctrl{margin-top:10px}
   input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],select,textarea{
     width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;
     padding:10px 11px;font-size:16px}
-  input[type=number],input[type=tel]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums}
   textarea{min-height:76px;resize:vertical}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
@@ -122,40 +114,68 @@
   .prefix::before{content:"R$";position:absolute;left:12px;top:50%;transform:translateY(-50%);
     font-family:var(--mono);font-size:13px;color:var(--muted)}
 
-  /* opções */
   .opts{display:flex;flex-direction:column;gap:6px}
   .opt{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);
     border-radius:8px;background:var(--surface-2);cursor:pointer;font-size:14.5px;line-height:1.35}
   .opt input{margin:2px 0 0;accent-color:var(--accent);flex:none}
   .opt:hover{border-color:var(--accent)}
   .opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:550}
-  .opt.on.ok{border-color:var(--ok);background:var(--ok-soft)}
-  .opt.on.bad{border-color:var(--bad);background:var(--bad-soft)}
-  .opt.on.hold{border-color:var(--hold);background:var(--hold-soft)}
   .opts.inline{flex-direction:row;flex-wrap:wrap}
   .opts.inline .opt{flex:1 1 120px}
 
-  .scale{display:flex;gap:6px}
-  .scale label{flex:1;text-align:center;padding:11px 0;border:1px solid var(--line);border-radius:8px;
-    background:var(--surface-2);cursor:pointer;font-family:var(--mono);font-size:15px;font-weight:600}
-  .scale label.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
-  .scale input{position:absolute;opacity:0;pointer-events:none}
-  .scale-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+  /* grade de contagens — categoria + quantidade */
+  .gcounts{display:flex;flex-direction:column;gap:5px}
+  .cnt{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 11px;border:1px solid var(--line-soft);
+    border-radius:8px;background:var(--surface-2)}
+  .cnt.on{border-color:var(--accent);background:var(--accent-soft)}
+  .cnt span{flex:1;font-size:13.5px;line-height:1.3}
+  .cnt input{width:66px;flex:none;text-align:center;padding:7px 4px;font-size:15px;background:var(--surface)}
+  .cnt.on input{border-color:var(--accent)}
+  .soma{margin-top:9px;font-size:12.5px;color:var(--muted);font-family:var(--mono);
+    font-variant-numeric:tabular-nums}
+  .soma b{color:var(--ink);font-size:14px}
 
-  /* leitura ao vivo do descasamento anúncio × real */
-  .signal{margin-top:11px;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;
-    border:1px solid var(--line);background:var(--surface-2);display:flex;gap:9px;align-items:flex-start}
+  /* linhas por campanha/criativo */
+  .rowcard{border:1px solid var(--line);border-radius:9px;padding:11px 12px 12px;background:var(--surface-2);
+    margin-bottom:9px}
+  .rowcard-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .rowcard-top .num{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;flex:1}
+  .del{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:12px;
+    font-weight:600;cursor:pointer;color:var(--muted)}
+  .del:hover{border-color:var(--bad);color:var(--bad)}
+  .rowgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rowgrid .full{grid-column:1/-1}
+  .rowgrid label{display:block;font-size:11.5px;font-weight:650;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .rowgrid input,.rowgrid select{padding:8px 10px;font-size:15px}
+  .rowgrid select{padding-right:30px}
+  .rowgrid .prefix input{padding-left:34px}
+  .add{width:100%;padding:11px;border:1px dashed var(--line);border-radius:9px;background:none;
+    font-weight:650;font-size:14px;cursor:pointer;color:var(--accent)}
+  .add:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .align{margin-top:8px;font-size:12px;line-height:1.4;display:flex;gap:7px;align-items:flex-start}
+  .align .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+    font-weight:700;padding:2px 5px;border-radius:4px;flex:none;margin-top:1px}
+  .align.ok .tag{background:var(--ok);color:var(--surface)} .align.ok{color:var(--ok)}
+  .align.baixo .tag{background:var(--bad);color:var(--surface)} .align.baixo{color:var(--bad)}
+  .align.alto .tag{background:var(--accent);color:var(--surface)} .align.alto{color:var(--accent-ink)}
+  .align.neutro .tag{background:var(--muted);color:var(--surface)} .align.neutro{color:var(--muted)}
+
+  /* conferência de soma */
+  .signal{margin-top:14px;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;
+    border:1px solid var(--line);background:var(--surface);display:flex;gap:9px;align-items:flex-start}
   .signal .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
     font-weight:700;padding:2px 6px;border-radius:4px;flex:none;margin-top:1px}
-  .signal.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .signal.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
   .signal.ok .tag{background:var(--ok);color:var(--surface)}
-  .signal.bad{border-color:var(--bad);background:var(--bad-soft)}
+  .signal.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
   .signal.bad .tag{background:var(--bad);color:var(--surface)}
-  .signal.warn{border-color:var(--accent);background:var(--accent-soft)}
+  .signal.warn{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
   .signal.warn .tag{background:var(--accent);color:var(--surface)}
-  .signal.warn{color:var(--accent-ink)}
+  .signal.info{color:var(--muted)}
+  .signal.info .tag{background:var(--muted);color:var(--surface)}
 
-  /* ---- rodapé de ação ---- */
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
     border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgba(0,0,0,.5)}
   .bar-in{max-width:660px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -166,10 +186,8 @@
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);flex:2}
   .btn.ghost{flex:0 0 auto;padding:13px 15px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
-
   .err{color:var(--bad);font-size:13px;font-weight:600;margin:14px 0 0}
 
-  /* ---- painel ---- */
   .scrim{position:fixed;inset:0;background:rgba(8,11,20,.5);z-index:30;display:none}
   .scrim.on{display:block}
   .panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);
@@ -177,7 +195,7 @@
   .panel.on{display:flex}
   .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
     background:var(--surface)}
-  .panel-head h2{margin:0;font-size:15px;font-weight:660;letter-spacing:-.01em}
+  .panel-head h2{margin:0;font-size:15px;font-weight:660}
   .panel-body{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
   .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .kpi{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:11px 12px}
@@ -189,16 +207,11 @@
   .block{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:13px 14px}
   .block h3{margin:0 0 9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
     font-weight:650}
-  .lead{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line-soft);
+  .item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line-soft);
     font-size:13.5px}
-  .lead:last-child{border-bottom:0}
-  .lead .nm{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .lead .mt{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .chip{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;
-    border-radius:4px;flex:none}
-  .chip.q{background:var(--ok-soft);color:var(--ok)}
-  .chip.d{background:var(--bad-soft);color:var(--bad)}
-  .chip.a{background:var(--hold-soft);color:var(--hold)}
+  .item:last-child{border-bottom:0}
+  .item .nm{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .mt{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
   .rowbtns .btn{flex:1 1 130px;padding:11px 12px;font-size:14px}
   .linkline{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-soft);
@@ -209,15 +222,13 @@
     font-size:12px;font-weight:600;cursor:pointer}
   .linkline button:hover{border-color:var(--accent);color:var(--accent)}
   .note{font-size:12.5px;color:var(--muted);line-height:1.5}
-  /* estado de sincronização */
+
   .icon-btn b.pend{color:var(--bad)}
   .icon-btn b.sent{color:var(--ok)}
   .icon-btn b.sending{color:var(--muted)}
   .syncrow{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550}
   .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
-  .dot.sent{background:var(--ok)}
-  .dot.pend{background:var(--bad)}
-  .dot.off{background:var(--cell-off)}
+  .dot.sent{background:var(--ok)} .dot.pend{background:var(--bad)} .dot.off{background:var(--cell-off)}
   .cfg summary{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
     font-weight:650;cursor:pointer;list-style:none}
   .cfg summary::after{content:" ▾";color:var(--accent)}
@@ -225,27 +236,29 @@
   .cfg[open] summary::after{content:" ▴"}
   .cfg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
   .cfg input{font-size:13px;font-family:var(--mono)}
-  .cfg code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:1px 4px;
-    border-radius:3px}
+  .cfg code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:1px 4px;border-radius:3px}
 
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:40;
     background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;
     font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s}
   .toast.on{opacity:1}
 
-  /* tela de confirmação */
-  .saved{text-align:center;padding:44px 0 10px}
-  .saved .big{font-family:var(--mono);font-size:44px;font-weight:600;color:var(--accent);
+  .saved{text-align:center;padding:40px 0 10px}
+  .saved .big{font-family:var(--mono);font-size:42px;font-weight:600;color:var(--accent);
     font-variant-numeric:tabular-nums;letter-spacing:-.03em}
   .saved h1{margin-top:6px}
-  .saved p{color:var(--muted);font-size:14.5px;max-width:44ch;margin:10px auto 0}
+  .saved p{color:var(--muted);font-size:14.5px;max-width:46ch;margin:10px auto 0}
+  .resumo{margin:22px auto 0;max-width:420px;text-align:left;background:var(--surface);
+    border:1px solid var(--line-soft);border-radius:var(--radius);padding:13px 14px}
+  .resumo .l{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13.5px}
+  .resumo .l b{font-family:var(--mono);font-variant-numeric:tabular-nums}
 </style>
 
 <header class="top">
   <div class="top-in">
     <div class="brandrow">
       <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="brand">Evosolar <span>· Qualificação de leads</span></div>
+      <div class="brand">Evosolar <span>· Relatório da quinzena</span></div>
       <div class="top-actions">
         <button class="icon-btn" id="btnPanel" type="button">Painel <b id="cnt">0</b></button>
       </div>
@@ -268,7 +281,7 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
-<aside class="panel" id="panel" aria-label="Painel de respostas">
+<aside class="panel" id="panel" aria-label="Painel">
   <div class="panel-head">
     <h2>Painel da unidade</h2>
     <button class="icon-btn" id="btnClose" type="button" style="margin-left:auto">Fechar</button>
@@ -295,169 +308,131 @@ const CFG = {
              'Proprietários de imóvel','Não sei identificar'],
   criativos:['CONTA-ATE300','CONTA-300A500','CONTA-500A1000','CONTA-ACIMA1000','PATRIMONIO-01',
              'AUTONOMIA-01','BESS-CONTINUIDADE','EVOFLEX-OBJECAO','Não sei identificar'],
-  concessionarias:['Energisa','Enel','Light','Cemig','Copel','CPFL','Neoenergia','Outra','Não sei'],
+  faixas:['Até R$ 300','R$ 300 a R$ 500','R$ 500 a R$ 1.000','R$ 1.000 a R$ 3.000',
+          'Acima de R$ 3.000','Não apurado'],
   motivos:['Conta de luz abaixo do mínimo viável','Não é o decisor (cônjuge / sócio decide)',
            'É inquilino, não é proprietário do imóvel','Telhado inviável (estrutura, área ou sombreamento)',
-           'Imóvel sem padrão de energia adequado','Fora da área de atendimento da unidade',
-           'Só queria saber preço, sem intenção real','Já possui sistema fotovoltaico instalado',
-           'Buscava outro produto (BESS / EvoFlex / Zero Grid)','Crédito reprovado ou sem condição financeira',
-           'Lead duplicado (já estava na base)','Contato inválido / número não existe',
-           'Menor de idade ou dado falso','Concorrente ou curioso do setor'],
+           'Fora da área de atendimento da unidade','Só queria saber preço, sem intenção real',
+           'Já possui sistema fotovoltaico instalado','Buscava outro produto (BESS / EvoFlex / Zero Grid)',
+           'Sem condição financeira','Lead duplicado (já estava na base)',
+           'Contato inválido / número não existe','Menor de idade ou dado falso',
+           'Concorrente ou curioso do setor'],
   objecoes:['Valor do investimento alto','Prazo de retorno longo demais',
-            'Desconfiança da empresa / medo de golpe','Crédito reprovado','Quer esperar / decidir depois',
+            'Desconfiança da empresa / medo de golpe','Quer esperar / decidir depois',
             'Está comparando com concorrente','Dúvida sobre telhado ou estrutura','Vai mudar de imóvel',
-            'Cônjuge ou sócio não aprovou','Dúvida técnica não resolvida','Sem objeção declarada']
+            'Cônjuge ou sócio não aprovou','Dúvida técnica não resolvida'],
+
+  /* Destinos de gravação. Preencha para valer em TODOS os aparelhos.
+     Cada pessoa também pode colar no Painel > Configurar envio (vale só no aparelho dela). */
+  sync:{ sheetsUrl:'', sheetsToken:'', supUrl:'', supKey:'', supTable:'relatorios' }
 };
 
-/* Destinos de gravação. Preencha aqui para valer em TODOS os aparelhos.
-   Cada vendedor também pode colar no Painel > Configurar envio (vale só no aparelho dele). */
-CFG.sync = {
-  sheetsUrl:   '',        // URL /exec do Apps Script publicado
-  sheetsToken: '',        // mesma senha definida no script (opcional, mas recomendado)
-  supUrl:      '',        // https://xxxx.supabase.co
-  supKey:      '',        // chave anon (publishable) do projeto
-  supTable:    'leads'
-};
-
-const FAIXAS = {
-  'Até R$ 300':[0,300], 'R$ 300 a R$ 500':[300,500], 'R$ 500 a R$ 1.000':[500,1000],
-  'R$ 1.000 a R$ 3.000':[1000,3000], 'Acima de R$ 3.000':[3000,Infinity]
+/* faixa que o criativo promete, lida do próprio nome */
+const FAIXA_CRIATIVO = {
+  'CONTA-ATE300':    {min:0,    max:300,      rotulo:'até R$ 300'},
+  'CONTA-300A500':   {min:300,  max:500,      rotulo:'R$ 300 a R$ 500'},
+  'CONTA-500A1000':  {min:500,  max:1000,     rotulo:'R$ 500 a R$ 1.000'},
+  'CONTA-ACIMA1000': {min:1000, max:Infinity, rotulo:'acima de R$ 1.000'}
 };
 
 /* ============================================================
-   ESTRUTURA DO FORMULÁRIO
+   ESTRUTURA — 1 envio = 1 unidade × 1 quinzena
    ============================================================ */
-const qualificado = s => s.status && s.status !== 'Desqualificado';
-
 const STEPS = [
+
 { id:'s1', n:'1', title:'Identificação',
-  help:'Se você recebeu um link pronto da sua unidade, confira e siga.',
+  help:'Um relatório por unidade, por quinzena. Se recebeu link pronto, confira e siga.',
   fields:[
     {k:'unidade',t:'select',o:CFG.unidades,l:'Unidade',req:1},
-    {k:'responsavel',t:'text',l:'Responsável pelo atendimento',req:1},
+    {k:'responsavel',t:'text',l:'Quem está preenchendo',req:1},
     {k:'quinzena',t:'select',o:CFG.quinzenas,l:'Quinzena de referência',req:1}
   ]},
 
-{ id:'s2', n:'2', title:'Dados do lead',
-  help:'Só leads de tráfego pago (Meta/Google). Indicação, WhatsApp orgânico e balcão ficam de fora.',
+{ id:'s2', n:'2', title:'Volume de leads',
+  help:'Só leads de tráfego pago (Meta/Google). Não conte indicação, WhatsApp orgânico nem balcão.',
   fields:[
-    {k:'nome',t:'text',l:'Nome completo do lead',req:1},
-    {k:'telefone',t:'tel',l:'Telefone (com DDD)',req:1,
-     h:'Chave de cruzamento com o Visol — precisa estar igual ao CRM.',ph:'(11) 90000-0000'},
-    {k:'email',t:'email',l:'E-mail do lead'},
-    {k:'data_entrada',t:'date',l:'Data em que o lead entrou',req:1,
-     h:'Data em que ele preencheu o anúncio, não a do seu contato.'},
-    {k:'cidade',t:'text',l:'Cidade informada pelo lead',req:1},
-    {k:'bairro',t:'text',l:'Bairro (se souber)'},
-    {k:'cidade_atendida',t:'radio',l:'A cidade do lead é atendida pela sua unidade?',req:1,
-     o:['Sim','Não','Atende, mas com deslocamento longo']}
-  ]},
+    {k:'recebidos',t:'int',l:'Leads recebidos na quinzena',req:1,
+     h:'Total que chegou pelos anúncios, respondendo ou não.'},
+    {k:'contatados',t:'int',l:'Com quantos você conseguiu falar',req:1},
+    {k:'nao_responderam',t:'int',l:'Quantos nunca responderam',req:1},
+    {k:'numero_invalido',t:'int',l:'Quantos com número inválido ou inexistente',req:1,
+     h:'Número que não existe, não é WhatsApp ou é de outra pessoa.'}
+  ],
+  check:cheqVolume },
 
-{ id:'s3', n:'3', title:'Origem do lead',
-  help:'Na dúvida, marque "Não sei identificar". Um "não sei" é mais útil que um chute.',
+{ id:'s3', n:'3', title:'Resultado da triagem',
+  help:'Entre os que você conseguiu falar, como ficou a divisão.',
   fields:[
-    {k:'campanha',t:'select',o:CFG.campanhas,l:'Campanha',req:1},
-    {k:'conjunto',t:'select',o:CFG.conjuntos,l:'Conjunto de anúncios',req:1},
-    {k:'criativo',t:'select',o:CFG.criativos,l:'Criativo / anúncio',req:1},
-    {k:'plataforma',t:'radio',inline:1,o:['Facebook','Instagram','Google','Não sei'],
-     l:'Plataforma de origem',req:1},
-    {k:'anuncio_valor',t:'radio',inline:1,o:['Sim','Não','Não sei'],
-     l:'O anúncio mostrava um valor de conta de luz?',req:1}
-  ]},
+    {k:'qualificados',t:'int',l:'Qualificados',req:1,h:'Perfil serve e segue no processo.'},
+    {k:'em_andamento',t:'int',l:'Em andamento',req:1,h:'Ainda em conversa, sem definição.'},
+    {k:'desqualificados',t:'int',l:'Desqualificados',req:1,h:'Não seguem, por qualquer motivo.'}
+  ],
+  check:cheqTriagem },
 
-{ id:'s3b', n:'3.1', title:'Faixa de valor do anúncio', show:s=>s.anuncio_valor==='Sim',
-  help:'É a promessa que o criativo fez. Guardamos para comparar com o valor real lá na frente.',
+{ id:'s4', n:'4', title:'Conta de luz apurada',
+  help:'O dado mais importante do relatório: é ele que mostra se o anúncio atrai o público que promete.',
   fields:[
-    {k:'faixa_anuncio',t:'radio',req:1,l:'Qual faixa aparecia no anúncio?',
-     o:['Até R$ 300','R$ 300 a R$ 500','R$ 500 a R$ 1.000','R$ 1.000 a R$ 3.000',
-        'Acima de R$ 3.000','Não sei identificar']}
-  ]},
+    {k:'conta_media',t:'money',l:'Conta média dos leads que você apurou (R$)',req:1,
+     h:'Média do valor confirmado no atendimento, não do declarado no anúncio.'},
+    {k:'faixas',t:'counts',o:CFG.faixas,l:'Quantos leads em cada faixa de conta',req:1,
+     h:'Preencha só as faixas que apareceram. Deixe em branco o que não teve.'}
+  ],
+  check:cheqFaixas },
 
-{ id:'s4', n:'4', title:'Contato',
-  help:'Quantas tentativas até responder mostra se o problema é o lead ou a velocidade do atendimento.',
+{ id:'s5', n:'5', title:'Por campanha e criativo',
+  help:'Uma linha por criativo que trouxe lead na quinzena. É esta quebra que diz qual anúncio pausar.',
   fields:[
-    {k:'conseguiu_falar',t:'radio',l:'Conseguiu falar com o lead?',req:1,
-     o:['Sim, no primeiro contato','Sim, após 2 ou 3 tentativas','Sim, após 4 tentativas ou mais',
-        'Não, nunca respondeu','Não, número inválido ou não existe']},
-    {k:'tentativas',t:'number',min:0,l:'Total de tentativas de contato',req:1},
-    {k:'data_contato',t:'date',l:'Data do primeiro contato efetivo',h:'Em branco se nunca houve contato.'},
-    {k:'canal',t:'radio',inline:1,l:'Canal que funcionou',req:1,
-     o:['Ligação','WhatsApp','Lead ligou de volta','Nenhum']},
-    {k:'horario',t:'radio',inline:1,l:'Melhor horário de resposta',
-     o:['Manhã','Tarde','Noite','Não identificado']}
-  ]},
+    {k:'linhas',t:'rows',l:'Criativos que trouxeram lead',req:1,
+     cols:[{k:'campanha',l:'Campanha',t:'select',o:CFG.campanhas,full:1},
+           {k:'conjunto',l:'Conjunto',t:'select',o:CFG.conjuntos,full:1},
+           {k:'criativo',l:'Criativo',t:'select',o:CFG.criativos,full:1},
+           {k:'leads',l:'Leads',t:'int'},
+           {k:'qualificados',l:'Qualificados',t:'int'},
+           {k:'conta_media',l:'Conta média (R$)',t:'money',full:1}]}
+  ],
+  check:cheqLinhas },
 
-{ id:'s5', n:'5', title:'Triagem',
-  help:'O valor real da conta é o campo mais importante do formulário: é ele que mostra se o anúncio atrai o público que promete.',
+{ id:'s6', n:'6', title:'Motivos de perda',
+  help:'Quantos leads caíram por cada motivo. É o campo que corrige segmentação e criativo.',
   fields:[
-    {k:'valor_real',t:'money',min:0,l:'Valor real da conta de luz (R$)',req:1,
-     h:'O valor confirmado no atendimento, não o declarado no anúncio. Use 0 se não apurou.'},
-    {k:'concessionaria',t:'select',o:CFG.concessionarias,l:'Concessionária',req:1},
-    {k:'status',t:'radio',l:'Status do lead',req:1,tone:1,
-     o:['Qualificado','Em andamento','Desqualificado']}
-  ]},
+    {k:'motivos',t:'counts',o:CFG.motivos,l:'Motivo da desqualificação',req:1}
+  ],
+  check:cheqMotivos },
 
-{ id:'s5b', n:'5.1', title:'Motivo da desqualificação', show:s=>s.status==='Desqualificado',
-  help:'Este é o campo que corrige a segmentação. Seja específico.',
+{ id:'s7', n:'7', title:'Objeções que apareceram',
+  help:'Entre quem tinha perfil, o que travou a conversa. Opcional, mas é o que orienta a copy.',
   fields:[
-    {k:'motivo',t:'select',o:CFG.motivos,l:'Principal motivo',req:1},
-    {k:'motivo_detalhe',t:'textarea',l:'Detalhe (opcional)'},
-    {k:'recuperavel',t:'radio',l:'Esse lead poderia ser recuperado no futuro?',req:1,
-     o:['Sim, vale reabordar em alguns meses','Não, descartar de vez']}
-  ]},
+    {k:'objecoes',t:'counts',o:CFG.objecoes,l:'Objeção apresentada'}
+  ],
+  check:cheqObjecoes },
 
-{ id:'s6', n:'6', title:'Perfil do imóvel e do lead', show:qualificado,
-  help:'Só para leads que seguiram. É este bloco que ensina o algoritmo e a copy a procurar mais gente parecida.',
+{ id:'s8', n:'8', title:'Avanço comercial',
   fields:[
-    {k:'tipo_imovel',t:'radio',inline:1,l:'Tipo de imóvel',req:1,
-     o:['Residencial','Comercial','Rural / agro','Industrial','Condomínio']},
-    {k:'proprietario',t:'radio',l:'O lead é proprietário do imóvel?',req:1,
-     o:['Sim','Não, é inquilino','É do familiar / da empresa']},
-    {k:'decisor',t:'radio',l:'O lead é o decisor da compra?',req:1,
-     o:['Sim, decide sozinho','Decide junto com cônjuge','Decide junto com sócio','Não é o decisor']},
-    {k:'telhado',t:'radio',inline:1,l:'Tipo de telhado',req:1,
-     o:['Cerâmico','Metálico','Fibrocimento','Laje','Solo / terreno','Não apurado']},
-    {k:'segmento',t:'text',l:'Segmento de atuação (se comercial, rural ou industrial)'},
-    {k:'motivacao',t:'radio',l:'Motivação principal declarada pelo lead',req:1,
-     o:['Reduzir o valor da conta','Independência da concessionária','Valorização do patrimônio',
-        'Proteção contra queda de energia','Sustentabilidade','Indicação de conhecido que instalou']},
-    {k:'urgencia',t:'radio',l:'Urgência declarada',req:1,
-     o:['Quer fechar este mês','Nos próximos 3 meses','Ainda este ano','Só pesquisando, sem prazo']},
-    {k:'nota',t:'scale',l:'Nota de qualidade do lead',req:1,ends:['Muito ruim','Excelente']}
-  ]},
+    {k:'visitas',t:'int',l:'Visitas técnicas realizadas',req:1},
+    {k:'propostas',t:'int',l:'Propostas enviadas',req:1},
+    {k:'vendas',t:'int',l:'Vendas fechadas',req:1},
+    {k:'receita',t:'money',l:'Receita fechada na quinzena (R$)',
+     h:'Soma dos contratos assinados. Em branco se não fechou.'}
+  ],
+  check:cheqComercial },
 
-{ id:'s7', n:'7', title:'Avanço comercial', show:qualificado,
+{ id:'s9', n:'9', title:'Leitura da quinzena',
+  help:'Onde você conta o que o número não mostra. Tudo opcional.',
   fields:[
-    {k:'visita',t:'radio',inline:1,l:'Fez visita técnica?',req:1,o:['Sim','Agendada','Não']},
-    {k:'proposta',t:'radio',inline:1,l:'Enviou proposta / orçamento?',req:1,o:['Sim','Não','Em elaboração']},
-    {k:'valor_proposta',t:'money',l:'Valor da proposta (R$)',h:'Em branco se não houve proposta.'},
-    {k:'produto',t:'radio',inline:1,l:'Produto proposto',
-     o:['On-grid','Híbrido com bateria','BESS','EvoFlex','Zero Grid','Usina de investimento']},
-    {k:'fechou',t:'radio',inline:1,l:'Fechou venda?',req:1,tone:2,o:['Sim','Não','Em negociação']},
-    {k:'valor_fechado',t:'money',l:'Valor fechado (R$)',h:'Em branco se não fechou.'},
-    {k:'objecao',t:'select',o:CFG.objecoes,l:'Objeção principal apresentada',req:1}
-  ]},
-
-{ id:'s8', n:'8', title:'Leitura da quinzena',
-  help:'Preencha só uma vez, no último lead da quinzena. Nos outros, marque "Não" e salve.',
-  fields:[
-    {k:'ultimo_lead',t:'radio',inline:1,req:1,l:'Este é o último lead desta quinzena?',
-     o:['Não, tem mais leads para lançar','Sim, é o fechamento da quinzena']},
-    {k:'objecao_quinzena',t:'textarea',l:'Qual objeção mais apareceu nesta quinzena?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
     {k:'qualidade_mudou',t:'radio',inline:1,l:'A qualidade dos leads mudou em relação à quinzena anterior?',
-     o:['Melhor','Igual','Pior','Não sei comparar'],show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
-    {k:'comentario',t:'textarea',l:'Comente em uma linha',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
-    {k:'cidades_fora',t:'textarea',l:'Apareceu lead de cidade que vocês não atendem? Quais?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
-    {k:'fora_visol',t:'textarea',l:'Algum lead atendido que NÃO está no Visol? Por quê?',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')},
-    {k:'observacoes',t:'textarea',l:'Observações livres',show:s=>s.ultimo_lead&&s.ultimo_lead.startsWith('Sim')}
+     o:['Melhor','Igual','Pior','Não sei comparar']},
+    {k:'comentario',t:'textarea',l:'Por que mudou, em uma linha'},
+    {k:'cidades_fora',t:'textarea',l:'Apareceu lead de cidade que vocês não atendem? Quais?'},
+    {k:'fora_visol',t:'textarea',l:'Algum lead atendido que NÃO está no Visol? Por quê?'},
+    {k:'observacoes',t:'textarea',l:'Observações livres'}
   ]}
 ];
 
 /* ============================================================
    ESTADO
    ============================================================ */
-const KEY='evosolar_leads_v1', KEY_ID='evosolar_ident_v1';
-let leads = load(KEY,[]);
+const KEY='evosolar_relatorios_v2', KEY_ID='evosolar_ident_v2', KEY_DRAFT='evosolar_rascunho_v2';
+let relatorios = load(KEY,[]);
 let state = {};
 let cur = 's1';
 let showErrors = false;
@@ -467,37 +442,121 @@ function load(k,fb){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r
 function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
 function seed(){
-  const ident = load(KEY_ID,{});
+  const ident = load(KEY_ID,{}), rascunho = load(KEY_DRAFT,null);
   const p = new URLSearchParams(location.search);
-  state = {
-    unidade: p.get('unidade') || ident.unidade || '',
-    responsavel: p.get('resp') || ident.responsavel || '',
-    quinzena: p.get('quinzena') || ident.quinzena || CFG.quinzenas[0],
-    data_entrada: hoje()
-  };
+  state = rascunho || {faixas:{},motivos:{},objecoes:{},linhas:[novaLinha()]};
+  if(p.get('unidade'))  state.unidade  = p.get('unidade');
+  if(p.get('quinzena')) state.quinzena = p.get('quinzena');
+  if(p.get('resp'))     state.responsavel = p.get('resp');
+  state.unidade     = state.unidade     || ident.unidade || '';
+  state.responsavel = state.responsavel || ident.responsavel || '';
+  state.quinzena    = state.quinzena    || ident.quinzena || CFG.quinzenas[0];
+  if(!state.faixas) state.faixas={};
+  if(!state.motivos) state.motivos={};
+  if(!state.objecoes) state.objecoes={};
+  if(!state.linhas || !state.linhas.length) state.linhas=[novaLinha()];
 }
-function hoje(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-function pad(n){ return String(n).padStart(2,'0'); }
+function novaLinha(){ return {campanha:'',conjunto:'',criativo:'',leads:'',qualificados:'',conta_media:''}; }
+function guardaRascunho(){ save(KEY_DRAFT,state); }
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n=Number(String(v??'').replace(',','.')); return isNaN(n)?0:n; };
+const brl = n => 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2});
+const soma = o => Object.keys(o||{}).reduce((a,k)=>a+num(o[k]),0);
+const pct = (a,b) => b>0?Math.round(a/b*100):0;
+const visFields = st => st.fields.filter(f => !f.show || f.show(state));
+
+function sinal(cls,tag,txt){ return {cls,tag,txt}; }
+
+/* ---- conferências de soma: pegam preenchimento desatento ---- */
+function cheqVolume(){
+  const r=num(state.recebidos), c=num(state.contatados),
+        n=num(state.nao_responderam), i=num(state.numero_invalido);
+  if(!r) return null;
+  const s=c+n+i;
+  if(s===r) return sinal('ok','Fecha','Os '+r+' leads recebidos estão todos classificados.');
+  if(s<r)  return sinal('bad','Faltam',(r-s)+' lead(s) sem classificação: falados, sem resposta e número inválido somam '+s+', mas você recebeu '+r+'.');
+  return sinal('bad','Sobram','A soma dá '+s+', mais que os '+r+' recebidos. Confira os números.');
+}
+function cheqTriagem(){
+  const c=num(state.contatados), q=num(state.qualificados),
+        a=num(state.em_andamento), d=num(state.desqualificados);
+  const s=q+a+d;
+  if(!c && !s) return null;
+  if(s===c) return sinal('ok','Fecha','Os '+c+' leads com quem você falou estão todos triados. Taxa de qualificação: '+pct(q,c)+'%.');
+  return sinal('bad','Não fecha','Qualificados + em andamento + desqualificados = '+s+', mas você falou com '+c+'. Diferença de '+Math.abs(c-s)+'.');
+}
+function cheqFaixas(){
+  const s=soma(state.faixas), c=num(state.contatados);
+  if(!s) return null;
+  const base = sinal('info','Faixas','Somam '+s+' lead(s) distribuídos.');
+  if(!c) return base;
+  if(s===c) return sinal('ok','Fecha','Os '+c+' leads falados estão distribuídos nas faixas.');
+  if(s<c)  return sinal('warn','Parcial',s+' de '+c+' leads falados foram distribuídos. Use "Não apurado" para o resto, se preferir.');
+  return sinal('bad','Sobram','A soma das faixas ('+s+') passa dos '+c+' leads falados.');
+}
+function cheqLinhas(){
+  const l=(state.linhas||[]).filter(x=>x.criativo);
+  if(!l.length) return null;
+  const t=l.reduce((a,x)=>a+num(x.leads),0), r=num(state.recebidos);
+  if(!r) return sinal('info','Total','As linhas somam '+t+' lead(s).');
+  if(t===r) return sinal('ok','Fecha','As linhas somam os '+r+' leads recebidos.');
+  if(t<r)  return sinal('warn','Parcial','As linhas somam '+t+' dos '+r+' recebidos. Faltando '+(r-t)+' — some ao criativo certo ou use "Não sei identificar".');
+  return sinal('bad','Sobram','As linhas somam '+t+', mais que os '+r+' recebidos.');
+}
+function cheqMotivos(){
+  const s=soma(state.motivos), d=num(state.desqualificados);
+  if(!s && !d) return null;
+  if(s===d) return sinal('ok','Fecha','Os '+d+' desqualificados estão todos com motivo.');
+  if(s<d)  return sinal('bad','Faltam',(d-s)+' desqualificado(s) sem motivo apontado. Os motivos somam '+s+' e você marcou '+d+'.');
+  return sinal('bad','Sobram','Os motivos somam '+s+', mais que os '+d+' desqualificados.');
+}
+function cheqObjecoes(){
+  const s=soma(state.objecoes);
+  if(!s) return null;
+  const base=num(state.qualificados)+num(state.em_andamento);
+  return sinal('info','Objeções','Somam '+s+' registro(s)'+(base?' entre '+base+' leads com perfil':'')+'. Um lead pode ter mais de uma.');
+}
+function cheqComercial(){
+  const v=num(state.vendas), r=num(state.receita), q=num(state.qualificados);
+  if(!v) return null;
+  const txt=[];
+  if(r) txt.push('Ticket médio de '+brl(r/v)+'.');
+  if(q) txt.push('Fechou '+pct(v,q)+'% dos qualificados.');
+  if(v>q && q) return sinal('bad','Confira','Você marcou '+v+' vendas e só '+q+' qualificados.');
+  return txt.length?sinal('ok','Resultado',txt.join(' ')):null;
+}
+
+/* alinhamento por linha: o criativo entrega a faixa que promete? */
+function alinhamento(linha){
+  const f = FAIXA_CRIATIVO[linha.criativo];
+  const v = num(linha.conta_media);
+  if(!linha.criativo) return null;
+  if(!f) return sinal('neutro','Sem faixa','Este criativo não promete valor de conta, então não há faixa para comparar.');
+  if(!v) return sinal('neutro','Falta a conta','O criativo promete '+f.rotulo+'. Preencha a conta média para saber se entregou.');
+  if(v>=f.min && v<=f.max)
+    return sinal('ok','Alinhado','Promete '+f.rotulo+' e entregou '+brl(v)+' de média. Criativo honesto — vale escalar.');
+  if(v<f.min)
+    return sinal('baixo','Abaixo','Promete '+f.rotulo+' mas entregou '+brl(v)+'. Está puxando público abaixo da faixa — candidato a pausar ou ajustar segmentação.');
+  return sinal('alto','Acima','Promete '+f.rotulo+' e entregou '+brl(v)+'. Lead melhor que o prometido — teste um criativo de faixa mais alta.');
+}
 
 /* ============================================================
    RENDER
    ============================================================ */
-const $ = s => document.querySelector(s);
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const visSteps = () => STEPS.filter(s => !s.show || s.show(state));
-const visFields = st => st.fields.filter(f => !f.show || f.show(state));
-
 function render(){
   if(finished){ renderDone(); return; }
-  const steps = visSteps();
-  let i = steps.findIndex(s=>s.id===cur);
-  if(i<0){ i=0; cur=steps[0].id; }
-  const st = steps[i];
+  let i = STEPS.findIndex(s=>s.id===cur);
+  if(i<0){ i=0; cur=STEPS[0].id; }
+  const st = STEPS[i];
 
-  $('#rail').innerHTML = steps.map((s,j)=>
-    `<div class="cell ${j<i?'done':j===i?'now':''}" title="${esc(s.title)}"></div>`).join('');
-  $('#railStep').textContent = 'Etapa '+st.n+' de '+steps[steps.length-1].n;
+  $('#rail').innerHTML = STEPS.map((s,j)=>
+    `<div class="cell ${j<i?'feito':j===i?'agora':''}" title="${esc(s.title)}"></div>`).join('');
+  $('#railStep').textContent = 'Bloco '+st.n+' de '+STEPS.length;
   $('#railTitle').textContent = st.title;
 
   $('#main').innerHTML =
@@ -506,19 +565,24 @@ function render(){
        <h1>${esc(st.title)}</h1>
        ${st.help?`<p class="sec-help">${esc(st.help)}</p>`:''}
      </div>
-     <div class="fields">${visFields(st).map(field).join('')}</div>
+     <div class="fields">${visFields(st).map(campo).join('')}</div>
+     <div id="cheq">${sinalHTML(st.check&&st.check())}</div>
      <p class="err" id="errMsg" hidden>Preencha os campos obrigatórios acima.</p>`;
 
   bind(st);
   $('#btnBack').disabled = i===0;
-  $('#btnNext').textContent = i===steps.length-1 ? 'Salvar lead' : 'Continuar';
-  $('#cnt').textContent = leads.length;
+  $('#btnNext').textContent = i===STEPS.length-1 ? 'Salvar relatório' : 'Continuar';
+  pintaSync();
   window.scrollTo({top:0,behavior:'instant'});
 }
 
-function field(f){
+function sinalHTML(s){
+  return s?`<div class="signal ${s.cls}"><span class="tag">${esc(s.tag)}</span><span>${esc(s.txt)}</span></div>`:'';
+}
+
+function campo(f){
   const v = state[f.k] ?? '';
-  const invalid = showErrors && f.req && !String(v).trim();
+  const invalid = showErrors && f.req && vazio(f);
   let ctrl='';
 
   if(f.t==='select'){
@@ -526,96 +590,151 @@ function field(f){
       f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')+`</select>`;
   } else if(f.t==='radio'){
     ctrl = `<div class="opts ${f.inline?'inline':''}">`+ f.o.map(o=>
-      `<label class="opt ${o===v?'on '+tone(f,o):''}">
+      `<label class="opt ${o===v?'on':''}">
          <input type="radio" name="${f.k}" data-k="${f.k}" value="${esc(o)}" ${o===v?'checked':''}>
          <span>${esc(o)}</span></label>`).join('') +`</div>`;
-  } else if(f.t==='scale'){
-    ctrl = `<div class="scale">`+[1,2,3,4,5].map(n=>
-      `<label class="${String(n)===String(v)?'on':''}">
-         <input type="radio" name="${f.k}" data-k="${f.k}" value="${n}" ${String(n)===String(v)?'checked':''}>${n}</label>`
-      ).join('')+`</div><div class="scale-ends"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div>`;
   } else if(f.t==='textarea'){
     ctrl = `<textarea data-k="${f.k}" rows="3">${esc(v)}</textarea>`;
   } else if(f.t==='money'){
     ctrl = `<div class="prefix"><input type="number" inputmode="decimal" step="0.01" min="0"
               data-k="${f.k}" value="${esc(v)}"></div>`;
+  } else if(f.t==='int'){
+    ctrl = `<input type="number" inputmode="numeric" min="0" step="1" data-k="${f.k}" value="${esc(v)}">`;
+  } else if(f.t==='counts'){
+    ctrl = contagens(f);
+  } else if(f.t==='rows'){
+    ctrl = `<div id="rows-${f.k}">${linhas(f)}</div>
+            <button class="add" type="button" data-add="${f.k}">+ adicionar criativo</button>`;
   } else {
-    const extra = f.t==='number' ? ` inputmode="numeric" min="${f.min??0}"${f.step?` step="${f.step}"`:''}` : '';
-    ctrl = `<input type="${f.t}" data-k="${f.k}" value="${esc(v)}"${extra}${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
+    ctrl = `<input type="${f.t}" data-k="${f.k}" value="${esc(v)}">`;
   }
 
   return `<div class="f ${invalid?'bad':''}" data-f="${f.k}">
     <label class="lab">${esc(f.l)}${f.req?'<span class="req">*</span>':''}</label>
     ${f.h?`<span class="hint">${esc(f.h)}</span>`:''}
     <div class="ctrl">${ctrl}</div>
-    ${f.k==='valor_real'?signal():''}
   </div>`;
 }
 
-function tone(f,o){
-  if(f.tone===1) return o==='Qualificado'?'ok':o==='Desqualificado'?'bad':'hold';
-  if(f.tone===2) return o==='Sim'?'ok':o==='Não'?'bad':'hold';
-  return '';
+function vazio(f){
+  if(f.t==='counts') return soma(state[f.k])===0;
+  if(f.t==='rows')   return !(state[f.k]||[]).some(l=>l.criativo && num(l.leads)>0);
+  return !String(state[f.k]??'').trim();
 }
 
-/* leitura ao vivo: o que o anúncio prometeu × o que o lead tem */
-function signal(){
-  const a = align();
-  if(!a) return '';
-  return `<div class="signal ${a.cls}" id="sig"><span class="tag">${a.tag}</span><span>${a.txt}</span></div>`;
+function contagens(f){
+  const v = state[f.k]||{};
+  return `<div class="gcounts">`+ f.o.map(o=>
+    `<label class="cnt ${num(v[o])?'on':''}">
+       <span>${esc(o)}</span>
+       <input type="number" inputmode="numeric" min="0" step="1" placeholder="0"
+              data-ck="${f.k}" data-co="${esc(o)}" value="${esc(v[o]??'')}">
+     </label>`).join('')+
+    `</div><div class="soma" id="soma-${f.k}">Somam <b>${soma(v)}</b> lead(s)</div>`;
 }
-function align(){
-  const faixa = state.faixa_anuncio, raw = state.valor_real;
-  if(raw===''||raw==null||isNaN(Number(raw))) return null;
-  const v = Number(raw);
-  if(state.anuncio_valor!=='Sim' || !faixa || !FAIXAS[faixa]){
-    return {cls:'', tag:'Real', txt:'Conta real de '+brl(v)+'. Sem faixa declarada no anúncio para comparar.'};
-  }
-  const [min,max] = FAIXAS[faixa];
-  if(v>=min && v<=max)
-    return {cls:'ok',tag:'Alinhado',txt:'O anúncio prometia '+faixa+' e o lead tem '+brl(v)+'. O criativo está atraindo quem promete.'};
-  if(v<min)
-    return {cls:'bad',tag:'Abaixo',txt:'O anúncio prometia '+faixa+', mas a conta real é '+brl(v)+'. O criativo está puxando público abaixo da faixa — candidato a ajuste de segmentação ou de copy.'};
-  return {cls:'warn',tag:'Acima',txt:'Conta real de '+brl(v)+', acima da faixa '+faixa+'. Lead melhor que o prometido — vale testar um criativo de faixa mais alta.'};
+
+function linhas(f){
+  const arr = state[f.k]||[];
+  return arr.map((l,i)=>{
+    const a = alinhamento(l);
+    return `<div class="rowcard" data-row="${i}">
+      <div class="rowcard-top">
+        <span class="num">Criativo ${i+1}</span>
+        ${arr.length>1?`<button class="del" type="button" data-del="${i}">remover</button>`:''}
+      </div>
+      <div class="rowgrid">
+        ${f.cols.map(c=>`
+          <div class="${c.full?'full':''}">
+            <label>${esc(c.l)}</label>
+            ${c.t==='select'
+              ? `<select data-row="${i}" data-rk="${c.k}"><option value="">Selecione…</option>`+
+                c.o.map(o=>`<option ${o===l[c.k]?'selected':''}>${esc(o)}</option>`).join('')+`</select>`
+              : c.t==='money'
+                ? `<div class="prefix"><input type="number" inputmode="decimal" step="0.01" min="0"
+                     data-row="${i}" data-rk="${c.k}" value="${esc(l[c.k]??'')}"></div>`
+                : `<input type="number" inputmode="numeric" min="0" step="1"
+                     data-row="${i}" data-rk="${c.k}" value="${esc(l[c.k]??'')}">`}
+          </div>`).join('')}
+      </div>
+      ${a?`<div class="align ${a.cls}"><span class="tag">${esc(a.tag)}</span><span>${esc(a.txt)}</span></div>`:''}
+    </div>`;
+  }).join('');
 }
-function brl(n){ return 'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2}); }
 
-const REDRAW = new Set(['status','anuncio_valor','ultimo_lead']);
-
+/* ============================================================
+   BIND
+   ============================================================ */
 function bind(st){
-  $('#main').querySelectorAll('[data-k]').forEach(el=>{
+  const main = $('#main');
+
+  // campos simples
+  main.querySelectorAll('[data-k]').forEach(el=>{
     const k = el.dataset.k;
-    const ev = (el.tagName==='SELECT'||el.type==='radio'||el.type==='date') ? 'change' : 'input';
+    const ev = (el.tagName==='SELECT'||el.type==='radio') ? 'change' : 'input';
     el.addEventListener(ev, ()=>{
       state[k] = el.value;
-      if(k==='telefone'){ el.value = maskTel(el.value); state[k] = el.value; }
-      if(REDRAW.has(k)){ render(); return; }
       if(el.type==='radio'){
         const box = el.closest('.opts');
-        if(box) box.querySelectorAll('.opt').forEach(o=>{
-          const inp=o.querySelector('input'); o.className='opt'+(inp.checked?' on '+toneFor(st,k,inp.value):'');
-        });
-        const sc = el.closest('.scale');
-        if(sc) sc.querySelectorAll('label').forEach(o=>
+        if(box) box.querySelectorAll('.opt').forEach(o=>
           o.classList.toggle('on', o.querySelector('input').checked));
       }
-      if(k==='valor_real'){
-        const holder = $('#main').querySelector('[data-f="valor_real"]');
-        const old = holder.querySelector('#sig'); if(old) old.remove();
-        holder.insertAdjacentHTML('beforeend', signal());
-      }
       const wrap = el.closest('.f'); if(wrap && String(el.value).trim()) wrap.classList.remove('bad');
+      atualiza(st);
     });
   });
-}
-function toneFor(st,k,val){ const f = st.fields.find(x=>x.k===k); return f?tone(f,val):''; }
 
-function maskTel(s){
-  const d = s.replace(/\D/g,'').slice(0,11);
-  if(d.length<=2) return d;
-  if(d.length<=6) return '('+d.slice(0,2)+') '+d.slice(2);
-  if(d.length<=10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
-  return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+  // grades de contagem
+  main.querySelectorAll('[data-ck]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const k=el.dataset.ck, o=el.dataset.co;
+      state[k] = state[k]||{};
+      if(String(el.value).trim()==='' || num(el.value)===0) delete state[k][o];
+      else state[k][o] = num(el.value);
+      el.closest('.cnt').classList.toggle('on', num(el.value)>0);
+      const alvo=$('#soma-'+k); if(alvo) alvo.innerHTML='Somam <b>'+soma(state[k])+'</b> lead(s)';
+      const wrap = el.closest('.f'); if(wrap && soma(state[k])) wrap.classList.remove('bad');
+      atualiza(st);
+    });
+  });
+
+  // linhas por criativo
+  main.querySelectorAll('[data-rk]').forEach(el=>{
+    const i=Number(el.dataset.row), k=el.dataset.rk;
+    const ev = el.tagName==='SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, ()=>{
+      state.linhas[i][k] = el.value;
+      // criativo e conta média mudam o veredito da linha: redesenha só o cartão
+      if(k==='criativo' || k==='conta_media') redesenhaLinha(i, st);
+      const wrap = el.closest('.f'); if(wrap) wrap.classList.remove('bad');
+      atualiza(st);
+    });
+  });
+
+  main.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+    state.linhas.push(novaLinha()); guardaRascunho(); render();
+    const cards=$('#main').querySelectorAll('.rowcard');
+    if(cards.length) cards[cards.length-1].scrollIntoView({block:'center',behavior:'smooth'});
+  }));
+  main.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    state.linhas.splice(Number(b.dataset.del),1);
+    if(!state.linhas.length) state.linhas=[novaLinha()];
+    guardaRascunho(); render();
+  }));
+}
+
+function redesenhaLinha(i, st){
+  const f = st.fields.find(x=>x.t==='rows'); if(!f) return;
+  const cont = $('#rows-'+f.k); if(!cont) return;
+  const foco = document.activeElement, fk = foco&&foco.dataset?foco.dataset.rk:null;
+  cont.innerHTML = linhas(f);
+  bind(st);
+  if(fk){ const back=cont.querySelector('[data-row="'+i+'"] [data-rk="'+fk+'"]');
+          if(back){ back.focus(); if(back.setSelectionRange&&back.type!=='number'){} } }
+}
+
+function atualiza(st){
+  guardaRascunho();
+  const alvo=$('#cheq'); if(alvo && st.check) alvo.innerHTML=sinalHTML(st.check());
 }
 
 /* ============================================================
@@ -623,78 +742,105 @@ function maskTel(s){
    ============================================================ */
 $('#btnBack').addEventListener('click',()=>{
   if(finished) return;
-  const steps=visSteps(), i=steps.findIndex(s=>s.id===cur);
-  if(i>0){ showErrors=false; cur=steps[i-1].id; render(); }
+  const i=STEPS.findIndex(s=>s.id===cur);
+  if(i>0){ showErrors=false; cur=STEPS[i-1].id; render(); }
 });
 
 $('#btnNext').addEventListener('click',()=>{
-  if(finished){ novoLead(); return; }
-  const steps=visSteps(), i=steps.findIndex(s=>s.id===cur), st=steps[i];
-  const faltando = visFields(st).filter(f=>f.req && !String(state[f.k]??'').trim());
+  if(finished){ novoRelatorio(); return; }
+  const i=STEPS.findIndex(s=>s.id===cur), st=STEPS[i];
+  const faltando = visFields(st).filter(f=>f.req && vazio(f));
   if(faltando.length){
     showErrors=true; render();
-    const first = $('#main').querySelector('.f.bad');
+    const first=$('#main').querySelector('.f.bad');
     if(first) first.scrollIntoView({block:'center',behavior:'smooth'});
     $('#errMsg').hidden=false;
     return;
   }
   showErrors=false;
-  if(i===steps.length-1){ salvarLead(); return; }
-  cur=steps[i+1].id; render();
+  if(i===STEPS.length-1){ salvar(); return; }
+  cur=STEPS[i+1].id; render();
 });
 
-function salvarLead(){
-  const a = align();
+function idRelatorio(){ return 'R-'+slug(state.unidade)+'-'+slug(state.quinzena); }
+
+function salvar(){
+  const id = idRelatorio();
+  const anterior = relatorios.findIndex(r=>r._id===id);
+  if(anterior>=0 && !confirm('Já existe um relatório desta unidade para esta quinzena.\n\n'+
+     'Continuar substitui os números anteriores. Prosseguir?')) return;
+
+  const linhasOk = (state.linhas||[]).filter(l=>l.criativo);
   const rec = Object.assign({}, state, {
-    _id: 'L'+Date.now().toString(36).toUpperCase(),
+    _id: id,
     _ts: new Date().toISOString(),
-    alinhamento: a ? (a.tag==='Alinhado'?'Alinhado':a.tag==='Abaixo'?'Abaixo da faixa':a.tag==='Acima'?'Acima da faixa':'Sem faixa') : 'Sem valor',
-    dias_ate_contato: dias(state.data_entrada, state.data_contato)
+    linhas: linhasOk.map(l=>Object.assign({},l,{
+      alinhamento: (alinhamento(l)||{}).tag || '',
+      taxa_qualificacao: pct(num(l.qualificados), num(l.leads))
+    })),
+    taxa_contato:       pct(num(state.contatados), num(state.recebidos)),
+    taxa_qualificacao:  pct(num(state.qualificados), num(state.contatados)),
+    taxa_perda:         pct(num(state.desqualificados), num(state.contatados)),
+    taxa_fechamento:    pct(num(state.vendas), num(state.qualificados)),
+    ticket_medio:       num(state.vendas)?Math.round(num(state.receita)/num(state.vendas)):'',
+    leads_desalinhados: linhasOk.filter(l=>(alinhamento(l)||{}).tag==='Abaixo')
+                                .reduce((a,l)=>a+num(l.leads),0),
+    motivo_top:   topDe(state.motivos),
+    objecao_top:  topDe(state.objecoes),
+    _sheets:0, _sup:0
   });
-  rec._sheets = 0; rec._sup = 0;
-  leads.push(rec);
-  save(KEY,leads);
+
+  if(anterior>=0) relatorios[anterior]=rec; else relatorios.push(rec);
+  save(KEY,relatorios);
   save(KEY_ID,{unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena});
+  localStorage.removeItem(KEY_DRAFT);
   finished=true; render();
   sincronizar(true);
 }
-function dias(a,b){
-  if(!a||!b) return '';
-  const d=(new Date(b)-new Date(a))/86400000;
-  return isNaN(d)?'':Math.round(d);
-}
-function novoLead(){
-  const keep = {unidade:state.unidade, responsavel:state.responsavel, quinzena:state.quinzena};
-  state = Object.assign({}, keep, {data_entrada:hoje()});
-  finished=false; cur='s2'; showErrors=false; render();
+
+function topDe(o){
+  const ks=Object.keys(o||{}).filter(k=>num(o[k])>0);
+  if(!ks.length) return '';
+  ks.sort((a,b)=>num(o[b])-num(o[a]));
+  return ks[0]+' ('+num(o[ks[0]])+')';
 }
 
-function destinoTexto(){
-  const n=leads.length, p=pendentes().length;
-  if(!syncAtivo())
-    return n+' lead'+(n>1?'s':'')+' guardado'+(n>1?'s':'')+' neste aparelho. '+
-           'Ao terminar a quinzena, abra o Painel e envie o arquivo.';
-  if(!p) return 'Enviado para o sistema. '+n+' lead'+(n>1?'s':'')+' lançado'+(n>1?'s':'')+' nesta quinzena.';
-  return 'Guardado no aparelho — '+p+' aguardando envio. '+
-         'Assim que houver sinal, vai sozinho. Pode continuar lançando.';
+function novoRelatorio(){
+  const keep={unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena};
+  state=Object.assign({},keep,{faixas:{},motivos:{},objecoes:{},linhas:[novaLinha()]});
+  finished=false; cur='s1'; showErrors=false; guardaRascunho(); render();
 }
 
 function renderDone(){
-  const last = leads[leads.length-1] || {};
-  const cls = last.status==='Qualificado'?'q':last.status==='Desqualificado'?'d':'a';
-  $('#rail').innerHTML = visSteps().map(()=>`<div class="cell done"></div>`).join('');
-  $('#railStep').textContent='Lead salvo';
-  $('#railTitle').textContent = last._id||'';
+  const r = relatorios[relatorios.length-1] || {};
+  $('#rail').innerHTML = STEPS.map(()=>`<div class="cell feito"></div>`).join('');
+  $('#railStep').textContent='Relatório salvo';
+  $('#railTitle').textContent=r.unidade||'';
   $('#main').innerHTML =
     `<div class="saved">
-       <div class="big">${leads.length}</div>
-       <h1>Lead salvo</h1>
-       <p><strong>${esc(last.nome||'')}</strong> — <span class="chip ${cls}">${esc(last.status||'')}</span><br>
-          ${destinoTexto()}</p>
+       <div class="big">${num(r.recebidos)}</div>
+       <h1>Relatório salvo</h1>
+       <p>${esc(r.unidade||'')} — ${esc(r.quinzena||'')}<br>${destinoTexto()}</p>
+       <div class="resumo">
+         <div class="l"><span>Leads recebidos</span><b>${num(r.recebidos)}</b></div>
+         <div class="l"><span>Falou com</span><b>${num(r.contatados)} (${num(r.taxa_contato)}%)</b></div>
+         <div class="l"><span>Qualificados</span><b>${num(r.qualificados)} (${num(r.taxa_qualificacao)}%)</b></div>
+         <div class="l"><span>Conta média apurada</span><b>${brl(r.conta_media)}</b></div>
+         ${num(r.leads_desalinhados)?`<div class="l"><span>Leads abaixo da faixa prometida</span><b>${num(r.leads_desalinhados)}</b></div>`:''}
+         <div class="l"><span>Vendas</span><b>${num(r.vendas)}${num(r.receita)?' · '+brl(r.receita):''}</b></div>
+         ${r.motivo_top?`<div class="l"><span>Maior motivo de perda</span><b style="font-family:var(--ui);font-weight:600;font-size:12.5px;text-align:right">${esc(r.motivo_top)}</b></div>`:''}
+       </div>
      </div>`;
-  $('#btnNext').textContent='Lançar próximo lead';
+  $('#btnNext').textContent='Novo relatório';
   $('#btnBack').disabled=true;
-  $('#cnt').textContent=leads.length;
+  pintaSync();
+}
+
+function destinoTexto(){
+  const p=pendentes().length;
+  if(!syncAtivo()) return 'Guardado neste aparelho. Abra o Painel e envie o arquivo para o marketing.';
+  if(!p) return 'Enviado para o sistema.';
+  return 'Guardado no aparelho — '+p+' aguardando envio. Assim que houver sinal, vai sozinho.';
 }
 
 /* ============================================================
@@ -708,64 +854,68 @@ function openPanel(){ renderPanel(); $('#panel').classList.add('on'); $('#scrim'
 function closePanel(){ $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
 function renderPanel(){
-  const n=leads.length, pend=pendentes().length;
-  const q=leads.filter(l=>l.status==='Qualificado').length;
-  const d=leads.filter(l=>l.status==='Desqualificado').length;
-  const fechou=leads.filter(l=>l.fechou==='Sim');
-  const contas=leads.map(l=>Number(l.valor_real)).filter(v=>v>0);
+  const n=relatorios.length, pend=pendentes().length;
+  const rec=relatorios.reduce((a,r)=>a+num(r.recebidos),0);
+  const qual=relatorios.reduce((a,r)=>a+num(r.qualificados),0);
+  const cont=relatorios.reduce((a,r)=>a+num(r.contatados),0);
+  const desal=relatorios.reduce((a,r)=>a+num(r.leads_desalinhados),0);
+  const vend=relatorios.reduce((a,r)=>a+num(r.vendas),0);
+  const receita=relatorios.reduce((a,r)=>a+num(r.receita),0);
+  const contas=relatorios.map(r=>num(r.conta_media)).filter(v=>v>0);
   const media=contas.length?Math.round(contas.reduce((a,b)=>a+b,0)/contas.length):0;
-  const desalinhados=leads.filter(l=>l.alinhamento==='Abaixo da faixa').length;
-  const topMotivo=moda(leads.filter(l=>l.motivo).map(l=>l.motivo));
-  const topObjecao=moda(leads.filter(l=>l.objecao&&l.objecao!=='Sem objeção declarada').map(l=>l.objecao));
+  const piores=piorCriativo();
 
   $('#panelBody').innerHTML = `
     <div class="kpis">
-      <div class="kpi"><div class="k">Leads lançados</div><div class="v">${n}</div>
-        <div class="s">${q} qualificados · ${d} desqualificados</div></div>
-      <div class="kpi hi"><div class="k">Taxa de qualificação</div>
-        <div class="v">${n?Math.round(q/n*100):0}%</div><div class="s">meta interna: acompanhar</div></div>
+      <div class="kpi"><div class="k">Leads reportados</div><div class="v">${rec}</div>
+        <div class="s">em ${n} relatório${n===1?'':'s'}</div></div>
+      <div class="kpi hi"><div class="k">Taxa de qualificação</div><div class="v">${pct(qual,cont)}%</div>
+        <div class="s">${qual} de ${cont} falados</div></div>
       <div class="kpi"><div class="k">Conta média real</div><div class="v">${media?brl(media):'—'}</div>
-        <div class="s">${contas.length} lead${contas.length===1?'':'s'} com valor apurado</div></div>
-      <div class="kpi"><div class="k">Abaixo da faixa</div><div class="v">${desalinhados}</div>
-        <div class="s">anúncio prometeu mais que o real</div></div>
+        <div class="s">média dos relatórios</div></div>
+      <div class="kpi"><div class="k">Abaixo da faixa</div><div class="v">${desal}</div>
+        <div class="s">criativo prometeu mais que o real</div></div>
     </div>
 
-    ${(topMotivo||topObjecao)?`<div class="block"><h3>Sinais da quinzena</h3>
-      ${topMotivo?`<div class="note"><strong>Maior motivo de perda:</strong> ${esc(topMotivo)}</div>`:''}
-      ${topObjecao?`<div class="note" style="margin-top:6px"><strong>Objeção mais frequente:</strong> ${esc(topObjecao)}</div>`:''}
-      ${fechou.length?`<div class="note" style="margin-top:6px"><strong>Vendas fechadas:</strong> ${fechou.length}</div>`:''}
+    ${piores.length?`<div class="block"><h3>Criativos entregando abaixo do prometido</h3>
+      ${piores.map(p=>`<div class="item"><span class="nm">${esc(p.criativo)}</span>
+        <span class="mt">${p.leads} leads · ${brl(p.conta)}</span></div>`).join('')}
+      <p class="note" style="margin-top:9px">São os primeiros candidatos a pausar ou reescrever.</p>
+    </div>`:''}
+
+    ${vend?`<div class="block"><h3>Resultado acumulado</h3>
+      <div class="item"><span class="nm">Vendas fechadas</span><span class="mt">${vend}</span></div>
+      ${receita?`<div class="item"><span class="nm">Receita</span><span class="mt">${brl(receita)}</span></div>
+      <div class="item"><span class="nm">Ticket médio</span><span class="mt">${brl(receita/vend)}</span></div>`:''}
     </div>`:''}
 
     <div class="block"><h3>Envio automático</h3>
       ${syncAtivo() ? `
-        <div class="syncrow">
-          <span class="dot ${pend?'pend':'sent'}"></span>
-          <span>${pend? pend+' lead'+(pend===1?'':'s')+' aguardando envio'
-                      : 'Todos os '+n+' lead'+(n===1?'':'s')+' já no sistema'}</span>
-        </div>
-        <div class="note" style="margin-top:6px">
-          Destinos: ${temSheets()?'planilha':''}${temSheets()&&temBanco()?' e ':''}${temBanco()?'banco de dados':''}.
-        </div>
+        <div class="syncrow"><span class="dot ${pend?'pend':'sent'}"></span>
+          <span>${pend? pend+' relatório'+(pend===1?'':'s')+' aguardando envio'
+                      : 'Todos os '+n+' relatório'+(n===1?'':'s')+' no sistema'}</span></div>
+        <div class="note" style="margin-top:6px">Destinos: ${temSheets()?'planilha':''}${temSheets()&&temBanco()?' e ':''}${temBanco()?'banco de dados':''}.</div>
         ${(ultimoErro&&pend)?`<div class="note" style="margin-top:6px;color:var(--bad)">Última falha: ${esc(ultimoErro)}</div>`:''}
         <div class="rowbtns" style="margin-top:10px">
           <button class="btn ${pend?'primary':''}" id="syncNow" type="button"
             ${sincronizando?'disabled':''}>${sincronizando?'Enviando…':'Sincronizar agora'}</button>
         </div>`
-      : `<div class="syncrow"><span class="dot off"></span><span>Não configurado — os leads ficam só neste aparelho</span></div>
-         <div class="note" style="margin-top:6px">Configure abaixo para gravar direto na planilha e no banco.</div>`}
+      : `<div class="syncrow"><span class="dot off"></span><span>Não configurado — fica só neste aparelho</span></div>
+         <div class="note" style="margin-top:6px">Configure abaixo para gravar na planilha e no banco.</div>`}
     </div>
 
     <div class="block"><h3>Enviar arquivo para o marketing</h3>
       <div class="rowbtns">
-        <button class="btn ${syncAtivo()?'':'primary'}" id="expCsv" type="button">Baixar planilha (CSV)</button>
-        <button class="btn" id="expJson" type="button">Baixar backup (JSON)</button>
+        <button class="btn ${syncAtivo()?'':'primary'}" id="expCsv" type="button">Consolidado (CSV)</button>
+        <button class="btn" id="expCsvCri" type="button">Por criativo (CSV)</button>
       </div>
       <div class="rowbtns" style="margin-top:8px">
-        <button class="btn" id="impBtn" type="button">Importar JSON de outra unidade</button>
+        <button class="btn" id="expJson" type="button">Backup (JSON)</button>
+        <button class="btn" id="impBtn" type="button">Importar JSON</button>
       </div>
       <input type="file" id="impFile" accept="application/json,.json" hidden>
-      <p class="note" style="margin-top:10px">Serve como saída manual e backup, mesmo com o envio
-        automático ligado. O JSON junta unidades num arquivo só antes da planilha final.</p>
+      <p class="note" style="margin-top:10px">São dois arquivos: um com uma linha por relatório e
+        outro com uma linha por criativo. O JSON junta unidades antes da planilha final.</p>
     </div>
 
     <details class="block cfg">
@@ -779,82 +929,119 @@ function renderPanel(){
       <label>Chave anon do Supabase</label>
       <input type="text" id="cfgSupKey" value="${esc(SYNC.supKey||'')}" placeholder="eyJ…">
       <label>Tabela</label>
-      <input type="text" id="cfgSupTable" value="${esc(SYNC.supTable||'leads')}">
+      <input type="text" id="cfgSupTable" value="${esc(SYNC.supTable||'relatorios')}">
       <div class="rowbtns" style="margin-top:10px">
         <button class="btn primary" id="cfgSave" type="button">Salvar e testar</button>
         <button class="btn" id="cfgTest" type="button">Só testar</button>
       </div>
       <p class="note" id="cfgStatus" style="margin-top:8px"></p>
-      <p class="note">Vale só neste aparelho. Para valer em todos, os valores entram no
-        <code>CFG.sync</code> do arquivo publicado.</p>
+      <p class="note">Vale só neste aparelho. Para valer em todos, entra no <code>CFG.sync</code>.</p>
     </details>
 
     <div class="block"><h3>Links por unidade (WhatsApp)</h3>
       ${CFG.unidades.map(u=>`<div class="linkline"><span>${esc(u)}</span>
         <button type="button" data-u="${esc(u)}">Copiar</button></div>`).join('')}
-      <p class="note" style="margin-top:10px">O link já chega com unidade e quinzena preenchidas
-        para quem abrir.</p>
     </div>
 
-    <div class="block"><h3>Últimos lançamentos</h3>
-      ${n?leads.slice(-12).reverse().map(l=>`<div class="lead">
-        <span class="chip ${l.status==='Qualificado'?'q':l.status==='Desqualificado'?'d':'a'}">${esc((l.status||'?').slice(0,3))}</span>
-        <span class="nm">${esc(l.nome||'(sem nome)')}</span>
-        <span class="mt">${l.valor_real?brl(l.valor_real):'—'}</span>
-        ${syncAtivo()?`<span class="dot ${((temSheets()&&!l._sheets)||(temBanco()&&!l._sup))?'pend':'sent'}"
-          title="${((temSheets()&&!l._sheets)||(temBanco()&&!l._sup))?'aguardando envio':'no sistema'}"></span>`:''}
-      </div>`).join(''):'<p class="note">Nenhum lead lançado ainda.</p>'}
+    <div class="block"><h3>Relatórios neste aparelho</h3>
+      ${n?relatorios.slice().reverse().map(r=>`<div class="item">
+        <span class="nm">${esc(r.unidade||'?')}</span>
+        <span class="mt">${esc(String(r.quinzena||'').replace(' quinzena de',''))} · ${num(r.recebidos)} leads</span>
+        ${syncAtivo()?`<span class="dot ${((temSheets()&&!r._sheets)||(temBanco()&&!r._sup))?'pend':'sent'}"></span>`:''}
+      </div>`).join(''):'<p class="note">Nenhum relatório salvo ainda.</p>'}
       ${n?`<div class="rowbtns" style="margin-top:12px">
-        <button class="btn" id="delLast" type="button">Apagar último lead</button>
+        <button class="btn" id="delLast" type="button">Apagar o último</button>
         <button class="btn" id="delAll" type="button">Limpar tudo</button></div>`:''}
     </div>`;
 
   const sn=$('#syncNow'); if(sn) sn.addEventListener('click',()=>sincronizar(false));
   const cs=$('#cfgSave'); if(cs) cs.addEventListener('click',salvarConfigSync);
   const ct=$('#cfgTest'); if(ct) ct.addEventListener('click',testarConexao);
-  $('#expCsv').addEventListener('click',()=>baixar(csv(),'leads-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
-  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(leads,null,1),'leads-'+slug(state.unidade||'evosolar')+'.json','application/json'));
+  $('#expCsv').addEventListener('click',()=>baixar(csvConsolidado(),'relatorios-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
+  $('#expCsvCri').addEventListener('click',()=>baixar(csvCriativos(),'criativos-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
+  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(relatorios,null,1),'relatorios-'+slug(state.unidade||'evosolar')+'.json','application/json'));
   $('#impBtn').addEventListener('click',()=>$('#impFile').click());
   $('#impFile').addEventListener('change',importar);
   $('#panelBody').querySelectorAll('[data-u]').forEach(b=>
     b.addEventListener('click',()=>copiar(linkDe(b.dataset.u))));
   const dl=$('#delLast'), da=$('#delAll');
   if(dl) dl.addEventListener('click',()=>{
-    if(!confirm('Apagar o último lead lançado?')) return;
-    leads.pop(); save(KEY,leads); renderPanel(); $('#cnt').textContent=leads.length; toast('Último lead apagado');
+    if(!confirm('Apagar o último relatório salvo?')) return;
+    relatorios.pop(); save(KEY,relatorios); renderPanel(); pintaSync(); toast('Apagado');
   });
   if(da) da.addEventListener('click',()=>{
-    if(!confirm('Apagar TODOS os '+leads.length+' leads deste aparelho? Baixe o CSV antes.')) return;
-    leads=[]; save(KEY,leads); renderPanel(); $('#cnt').textContent=0; toast('Tudo apagado');
+    if(!confirm('Apagar TODOS os '+relatorios.length+' relatórios deste aparelho? Baixe o CSV antes.')) return;
+    relatorios=[]; save(KEY,relatorios); renderPanel(); pintaSync(); toast('Tudo apagado');
   });
 }
 
-function moda(arr){
-  if(!arr.length) return '';
-  const c={}; arr.forEach(x=>c[x]=(c[x]||0)+1);
-  const top = Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
-  return top+' ('+c[top]+'×)';
+/* criativos que entregaram abaixo do prometido, somando todos os relatórios */
+function piorCriativo(){
+  const mapa={};
+  relatorios.forEach(r=>(r.linhas||[]).forEach(l=>{
+    if(l.alinhamento!=='Abaixo') return;
+    const k=l.criativo;
+    mapa[k]=mapa[k]||{criativo:k,leads:0,soma:0,n:0};
+    mapa[k].leads+=num(l.leads); mapa[k].soma+=num(l.conta_media); mapa[k].n++;
+  }));
+  return Object.keys(mapa).map(k=>({criativo:k,leads:mapa[k].leads,
+    conta:mapa[k].n?mapa[k].soma/mapa[k].n:0})).sort((a,b)=>b.leads-a.leads).slice(0,5);
 }
+
 function slug(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
   .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'evosolar'; }
 
 function linkDe(u){
-  const base = location.origin + location.pathname;
-  return base+'?unidade='+encodeURIComponent(u)+'&quinzena='+encodeURIComponent(state.quinzena||CFG.quinzenas[0]);
+  return location.origin+location.pathname+'?unidade='+encodeURIComponent(u)+
+         '&quinzena='+encodeURIComponent(state.quinzena||CFG.quinzenas[0]);
 }
 
-/* ---- CSV ---- */
+/* ============================================================
+   COLUNAS E EXPORTAÇÃO
+   ============================================================ */
 const COLS = (()=>{
   const c=[{k:'_id',l:'ID'},{k:'_ts',l:'Registrado em'}];
-  STEPS.forEach(s=>s.fields.forEach(f=>c.push({k:f.k,l:f.l})));
-  c.push({k:'alinhamento',l:'Anúncio × conta real'},{k:'dias_ate_contato',l:'Dias até o contato'});
+  STEPS.forEach(s=>s.fields.forEach(f=>{
+    if(f.t==='counts'){ f.o.forEach(o=>c.push({k:f.k+'/'+o, l:rotulo(f.k)+': '+o})); }
+    else if(f.t==='rows'){ /* vai na planilha de criativos */ }
+    else c.push({k:f.k,l:f.l});
+  }));
+  c.push({k:'taxa_contato',l:'Taxa de contato (%)'},
+         {k:'taxa_qualificacao',l:'Taxa de qualificação (%)'},
+         {k:'taxa_perda',l:'Taxa de perda (%)'},
+         {k:'taxa_fechamento',l:'Taxa de fechamento (%)'},
+         {k:'ticket_medio',l:'Ticket médio (R$)'},
+         {k:'leads_desalinhados',l:'Leads abaixo da faixa prometida'},
+         {k:'motivo_top',l:'Maior motivo de perda'},
+         {k:'objecao_top',l:'Objeção mais frequente'},
+         {k:'qtd_criativos',l:'Criativos reportados'});
   return c;
 })();
-function csv(){
-  const cel = v => { const s=String(v??''); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-  const head = COLS.map(c=>cel(c.l)).join(';');
-  const body = leads.map(l=>COLS.map(c=>cel(l[c.k])).join(';')).join('\r\n');
-  return '﻿'+head+'\r\n'+body;
+function rotulo(k){ return k==='motivos'?'Perda':k==='objecoes'?'Objeção':'Faixa'; }
+
+const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'unidade',l:'Unidade'},{k:'quinzena',l:'Quinzena'},
+  {k:'campanha',l:'Campanha'},{k:'conjunto',l:'Conjunto'},{k:'criativo',l:'Criativo'},
+  {k:'leads',l:'Leads'},{k:'qualificados',l:'Qualificados'},
+  {k:'taxa_qualificacao',l:'Taxa de qualificação (%)'},
+  {k:'conta_media',l:'Conta média (R$)'},{k:'alinhamento',l:'Anúncio × conta real'}];
+
+function valorCol(r,k){
+  if(k==='qtd_criativos') return (r.linhas||[]).length;
+  const p=k.indexOf('/');
+  if(p>0){ const o=(r[k.slice(0,p)]||{})[k.slice(p+1)]; return o||''; }
+  return r[k];
+}
+const cel = v => { const s=String(v==null?'':v); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+
+function csvConsolidado(){
+  return '﻿'+COLS.map(c=>cel(c.l)).join(';')+'\r\n'+
+    relatorios.map(r=>COLS.map(c=>cel(valorCol(r,c.k))).join(';')).join('\r\n');
+}
+function csvCriativos(){
+  const linhas=[];
+  relatorios.forEach(r=>(r.linhas||[]).forEach(l=>linhas.push(
+    COLS_CRI.map(c=>cel(['_id','unidade','quinzena'].indexOf(c.k)>=0?r[c.k]:l[c.k])).join(';'))));
+  return '﻿'+COLS_CRI.map(c=>cel(c.l)).join(';')+'\r\n'+linhas.join('\r\n');
 }
 
 async function baixar(txt,nome,mime){
@@ -878,33 +1065,29 @@ async function baixar(txt,nome,mime){
 }
 
 function importar(ev){
-  const file = ev.target.files && ev.target.files[0];
-  if(!file) return;
-  const fr = new FileReader();
-  fr.onload = () => {
+  const file=ev.target.files&&ev.target.files[0]; if(!file) return;
+  const fr=new FileReader();
+  fr.onload=()=>{
     try{
-      const novos = JSON.parse(fr.result);
+      const novos=JSON.parse(fr.result);
       if(!Array.isArray(novos)) throw 0;
-      const ids = new Set(leads.map(l=>l._id));
-      let add=0;
-      novos.forEach(l=>{ if(l && !ids.has(l._id)){ leads.push(l); ids.add(l._id); add++; } });
-      save(KEY,leads); renderPanel(); $('#cnt').textContent=leads.length;
-      toast(add+' lead'+(add===1?'':'s')+' importado'+(add===1?'':'s'));
+      const ids=new Set(relatorios.map(r=>r._id)); let add=0;
+      novos.forEach(r=>{ if(r&&!ids.has(r._id)){ relatorios.push(r); ids.add(r._id); add++; } });
+      save(KEY,relatorios); renderPanel(); pintaSync();
+      toast(add+' relatório'+(add===1?'':'s')+' importado'+(add===1?'':'s'));
     }catch(e){ toast('Arquivo inválido'); }
   };
-  fr.readAsText(file);
-  ev.target.value='';
+  fr.readAsText(file); ev.target.value='';
 }
 
 function copiar(txt){
-  const ok = ()=>toast('Link copiado');
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(ok,()=>fallback());
-  } else fallback();
+  const ok=()=>toast('Link copiado');
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(ok,fallback); else fallback();
   function fallback(){
     const ta=document.createElement('textarea'); ta.value=txt;
-    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
-    ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('Copie manualmente'); }
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){ toast('Copie manualmente'); }
     ta.remove();
   }
 }
@@ -918,11 +1101,13 @@ function toast(msg){
 /* ============================================================
    SINCRONIZAÇÃO — local primeiro, envio depois
    ============================================================ */
-const SYNC_KEY='evosolar_sync_v1';
-const NUMS=['tentativas','valor_real','nota','valor_proposta','valor_fechado','dias_ate_contato'];
+const SYNC_KEY='evosolar_sync_v2';
+const NUMS=['recebidos','contatados','nao_responderam','numero_invalido','qualificados','em_andamento',
+            'desqualificados','conta_media','visitas','propostas','vendas','receita','taxa_contato',
+            'taxa_qualificacao','taxa_perda','taxa_fechamento','ticket_medio','leads_desalinhados'];
 
 let SYNC = (()=>{
-  const local = load(SYNC_KEY,{}), out = Object.assign({supTable:'leads'}, CFG.sync||{});
+  const local=load(SYNC_KEY,{}), out=Object.assign({supTable:'relatorios'},CFG.sync||{});
   Object.keys(local).forEach(k=>{ if(String(local[k]??'').trim()) out[k]=local[k]; });
   return out;
 })();
@@ -930,103 +1115,117 @@ let SYNC = (()=>{
 const temSheets = () => !!String(SYNC.sheetsUrl||'').trim();
 const temBanco  = () => !!(String(SYNC.supUrl||'').trim() && String(SYNC.supKey||'').trim());
 const syncAtivo = () => temSheets() || temBanco();
-const pendentes = () => leads.filter(l => (temSheets()&&!l._sheets) || (temBanco()&&!l._sup));
+const pendentes = () => relatorios.filter(r => (temSheets()&&!r._sheets) || (temBanco()&&!r._sup));
 
-/* achata o lead em colunas tipadas + guarda o original em raw */
-function paraBanco(l){
-  const o = {lead_id:l._id, registrado_em:l._ts, raw:l};
-  Object.keys(l).forEach(k=>{
-    if(k[0]==='_') return;
-    let v = l[k];
+function paraBanco(r){
+  const o={relatorio_id:r._id, registrado_em:r._ts, raw:r,
+           faixas:r.faixas||{}, motivos:r.motivos||{}, objecoes:r.objecoes||{}};
+  Object.keys(r).forEach(k=>{
+    if(k[0]==='_' || k==='linhas' || k==='faixas' || k==='motivos' || k==='objecoes') return;
+    let v=r[k];
     if(v===''||v==null){ o[k]=null; return; }
     if(NUMS.indexOf(k)>=0){ v=Number(v); o[k]=isNaN(v)?null:v; return; }
     o[k]=v;
   });
   return o;
 }
-
-/* corpo sem headers customizados => sem preflight CORS no Apps Script */
-async function enviarSheets(lead){
-  const r = await fetch(SYNC.sheetsUrl,{method:'POST',redirect:'follow',
-    body:JSON.stringify({token:SYNC.sheetsToken||'',cols:COLS,leads:[lead]})});
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  const j = await r.json().catch(()=>null);
-  if(j && j.ok===false) throw new Error(j.error||'recusado pela planilha');
+function criativosParaBanco(r){
+  return (r.linhas||[]).map(l=>({
+    relatorio_id:r._id, unidade:r.unidade, quinzena:r.quinzena,
+    campanha:l.campanha||null, conjunto:l.conjunto||null, criativo:l.criativo||null,
+    leads:num(l.leads)||null, qualificados:num(l.qualificados)||null,
+    conta_media:num(l.conta_media)||null, alinhamento:l.alinhamento||null,
+    taxa_qualificacao:l.taxa_qualificacao??null
+  }));
 }
 
-async function enviarBanco(lead){
-  const base = String(SYNC.supUrl).replace(/\/+$/,'');
-  const url = base+'/rest/v1/'+encodeURIComponent(SYNC.supTable||'leads')+'?on_conflict=lead_id';
-  const r = await fetch(url,{method:'POST',
-    headers:{'apikey':SYNC.supKey,'Authorization':'Bearer '+SYNC.supKey,
-             'Content-Type':'application/json',
-             'Prefer':'resolution=merge-duplicates,return=minimal'},
-    body:JSON.stringify(paraBanco(lead))});
-  if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text().catch(()=>'')).slice(0,140));
+async function enviarSheets(r){
+  const resp=await fetch(SYNC.sheetsUrl,{method:'POST',redirect:'follow',
+    body:JSON.stringify({token:SYNC.sheetsToken||'',cols:COLS,colsCriativos:COLS_CRI,
+      relatorios:[achatado(r)], criativos:criativosParaBanco(r)})});
+  if(!resp.ok) throw new Error('HTTP '+resp.status);
+  const j=await resp.json().catch(()=>null);
+  if(j&&j.ok===false) throw new Error(j.error||'recusado pela planilha');
+}
+/* a planilha recebe as contagens já achatadas em "motivos/Motivo X" */
+function achatado(r){
+  const o={};
+  COLS.forEach(c=>{ o[c.k]=valorCol(r,c.k); });
+  return o;
 }
 
-/* erro de rede em português de gente */
+async function enviarBanco(r){
+  const base=String(SYNC.supUrl).replace(/\/+$/,'');
+  const h={'apikey':SYNC.supKey,'Authorization':'Bearer '+SYNC.supKey,
+           'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};
+  const t=encodeURIComponent(SYNC.supTable||'relatorios');
+  let resp=await fetch(base+'/rest/v1/'+t+'?on_conflict=relatorio_id',
+    {method:'POST',headers:h,body:JSON.stringify(paraBanco(r))});
+  if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(await resp.text().catch(()=>'')).slice(0,140));
+
+  const filhos=criativosParaBanco(r);
+  if(filhos.length){
+    resp=await fetch(base+'/rest/v1/relatorio_criativos?on_conflict=relatorio_id,campanha,criativo',
+      {method:'POST',headers:h,body:JSON.stringify(filhos)});
+    if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(await resp.text().catch(()=>'')).slice(0,140));
+  }
+}
+
 function msgErro(e){
-  const m = String((e&&e.message)||e);
+  const m=String((e&&e.message)||e);
   if(/failed to fetch|networkerror|load failed/i.test(m)) return 'sem conexão';
-  if(/HTTP 40[13]/.test(m))     return 'chave ou permissão recusada';
-  if(/HTTP 404/.test(m))        return 'endereço não encontrado';
-  if(/HTTP 409/.test(m))        return 'lead já estava gravado';
-  if(/HTTP 5\d\d/.test(m))      return 'servidor fora do ar';
-  if(/token/i.test(m))          return 'senha do script não confere';
-  if(/ocupada/i.test(m))        return 'planilha ocupada, tenta de novo';
+  if(/HTTP 40[13]/.test(m)) return 'chave ou permissão recusada';
+  if(/HTTP 404/.test(m))    return 'endereço não encontrado';
+  if(/HTTP 409/.test(m))    return 'já estava gravado';
+  if(/HTTP 5\d\d/.test(m))  return 'servidor fora do ar';
+  if(/token/i.test(m))      return 'senha do script não confere';
+  if(/ocupada/i.test(m))    return 'planilha ocupada, tenta de novo';
   return m.slice(0,90);
 }
 
 let sincronizando=false, ultimoErro='';
 async function sincronizar(silencioso){
-  if(sincronizando || !syncAtivo()) return;
-  const fila = pendentes();
+  if(sincronizando||!syncAtivo()) return;
+  const fila=pendentes();
   if(!fila.length){ if(!silencioso) toast('Tudo já foi enviado'); return; }
   sincronizando=true; ultimoErro=''; pintaSync();
   let enviados=0, falhas=0;
-  for(const l of fila){
-    if(temSheets() && !l._sheets){
-      try{ await enviarSheets(l); l._sheets=1; enviados++; }
+  for(const r of fila){
+    if(temSheets()&&!r._sheets){
+      try{ await enviarSheets(r); r._sheets=1; enviados++; }
       catch(e){ falhas++; ultimoErro='Planilha — '+msgErro(e); }
     }
-    if(temBanco() && !l._sup){
-      try{ await enviarBanco(l); l._sup=1; enviados++; }
+    if(temBanco()&&!r._sup){
+      try{ await enviarBanco(r); r._sup=1; enviados++; }
       catch(e){
-        // 409 = já existe: considera entregue e para de tentar
-        if(/HTTP 409/.test(String(e.message))){ l._sup=1; enviados++; }
+        if(/HTTP 409/.test(String(e.message))){ r._sup=1; enviados++; }
         else { falhas++; ultimoErro='Banco — '+msgErro(e); }
       }
     }
   }
-  save(KEY,leads);
-  sincronizando=false; pintaSync();
-  if(!silencioso || enviados){
-    if(falhas && !enviados) toast('Sem conexão — os leads ficam guardados');
+  save(KEY,relatorios); sincronizando=false; pintaSync();
+  if(!silencioso||enviados){
+    if(falhas&&!enviados) toast('Sem conexão — fica guardado');
     else if(falhas) toast(enviados+' enviado(s), '+falhas+' na fila');
     else toast('Sincronizado');
   }
 }
 
-/* pinta o contador do topo conforme a fila */
 function pintaSync(){
   const b=$('#cnt'); if(!b) return;
   const p=pendentes().length;
-  b.textContent = leads.length;
-  b.title = syncAtivo() ? (p?p+' aguardando envio':'todos enviados') : 'envio automático não configurado';
-  b.className = syncAtivo() ? (sincronizando?'sending':(p?'pend':'sent')) : '';
-  // não redesenha o painel se a pessoa está mexendo na configuração
-  const cfgAberta = ($('.cfg')||{}).open;
-  if($('#panel').classList.contains('on') && !cfgAberta) renderPanel();
+  b.textContent=relatorios.length;
+  b.title=syncAtivo()?(p?p+' aguardando envio':'todos enviados'):'envio automático não configurado';
+  b.className=syncAtivo()?(sincronizando?'sending':(p?'pend':'sent')):'';
+  const cfgAberta=($('.cfg')||{}).open;
+  if($('#panel').classList.contains('on')&&!cfgAberta) renderPanel();
 }
 
 function salvarConfigSync(){
-  const g = id => ($('#'+id)||{}).value||'';
-  SYNC = Object.assign(SYNC,{sheetsUrl:g('cfgSheetsUrl').trim(),sheetsToken:g('cfgSheetsToken').trim(),
-    supUrl:g('cfgSupUrl').trim(),supKey:g('cfgSupKey').trim(),supTable:g('cfgSupTable').trim()||'leads'});
-  save(SYNC_KEY,SYNC);
-  toast('Configuração salva');
-  testarConexao();
+  const g=id=>($('#'+id)||{}).value||'';
+  SYNC=Object.assign(SYNC,{sheetsUrl:g('cfgSheetsUrl').trim(),sheetsToken:g('cfgSheetsToken').trim(),
+    supUrl:g('cfgSupUrl').trim(),supKey:g('cfgSupKey').trim(),supTable:g('cfgSupTable').trim()||'relatorios'});
+  save(SYNC_KEY,SYNC); toast('Configuração salva'); testarConexao();
 }
 
 async function testarConexao(){
@@ -1039,7 +1238,7 @@ async function testarConexao(){
   } else out.push('Planilha: não configurada');
   if(temBanco()){
     try{ const base=String(SYNC.supUrl).replace(/\/+$/,'');
-         const r=await fetch(base+'/rest/v1/'+(SYNC.supTable||'leads')+'?select=lead_id&limit=1',
+         const r=await fetch(base+'/rest/v1/'+(SYNC.supTable||'relatorios')+'?select=relatorio_id&limit=1',
            {headers:{'apikey':SYNC.supKey,'Authorization':'Bearer '+SYNC.supKey}});
          out.push('Banco: '+(r.ok?'respondeu ✓':'HTTP '+r.status)); }
     catch(e){ out.push('Banco: não respondeu'); }
@@ -1055,7 +1254,6 @@ window.addEventListener('online',()=>sincronizar(true));
    ============================================================ */
 seed();
 render();
-pintaSync();
 if(pendentes().length) sincronizar(true);
 </script>
 
