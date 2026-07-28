@@ -44,24 +44,20 @@ create table if not exists public.relatorios (
   desqualificados   integer,
 
   -- 4 · conta de luz
-  conta_media       numeric(12,2),
-  faixas            jsonb,        -- {"Até R$ 300": 4, "R$ 500 a R$ 1.000": 11}
+  faixa_media       text,         -- faixa onde caiu a média das contas
 
   -- 6 · diagnóstico de perda
-  motivos           jsonb,        -- {"Conta abaixo do mínimo viável": 7}
-  motivo_top        text,
+  motivos           text[],       -- {"Conta abaixo do mínimo viável","É inquilino"}
 
   -- 7 · comercial
   propostas         integer,
   vendas            integer,
-  receita           numeric(12,2),
 
   -- calculados pelo formulário
   taxa_contato        integer,
   taxa_qualificacao   integer,
   taxa_perda          integer,
   taxa_fechamento     integer,
-  ticket_medio        numeric(12,2),
   leads_desalinhados  integer,    -- leads vindos de criativo que entregou abaixo do prometido
 
   raw               jsonb         -- payload cru: nunca perde campo novo
@@ -85,7 +81,7 @@ create table if not exists public.relatorio_criativos (
   leads             integer,
   qualificados      integer,
   taxa_qualificacao integer,
-  conta_media       numeric(12,2),
+  faixa             text,         -- faixa de conta desses leads
   alinhamento       text,         -- Alinhado / Abaixo / Acima / Sem faixa
   criado_em         timestamptz not null default now(),
   unique (relatorio_id, campanha, criativo)
@@ -149,14 +145,14 @@ select
   c.quinzena,
   c.campanha,
   c.criativo,
+  c.faixa,
   c.alinhamento,
-  sum(c.leads)                                                as leads,
-  sum(c.qualificados)                                         as qualificados,
-  round(100.0 * sum(c.qualificados) / nullif(sum(c.leads),0), 1) as taxa_qualificacao,
-  round(avg(c.conta_media), 2)                                as conta_media
+  sum(c.leads)                                                  as leads,
+  sum(c.qualificados)                                           as qualificados,
+  round(100.0 * sum(c.qualificados) / nullif(sum(c.leads),0), 1) as taxa_qualificacao
 from public.relatorio_criativos c
-group by 1,2,3,4
-order by 5 desc;
+group by 1,2,3,4,5
+order by 6 desc;
 
 -- Ranking de criativo que puxa público abaixo do prometido: candidatos a pausar
 create or replace view public.v_criativos_para_pausar as
@@ -164,33 +160,34 @@ select
   criativo,
   campanha,
   sum(leads)                    as leads_desperdicados,
-  round(avg(conta_media), 2)    as conta_media_entregue,
-  count(distinct quinzena)      as quinzenas_seguidas
+  count(distinct quinzena)      as quinzenas_seguidas,
+  string_agg(distinct faixa, ', ')  as faixas_entregues
 from public.relatorio_criativos
 where alinhamento = 'Abaixo'
 group by 1,2
 order by 3 desc;
 
--- Por que perdemos: explode o jsonb de motivos em linhas
+-- Por que perdemos: explode o array de motivos em linhas
 create or replace view public.v_motivos_perda as
 select
   r.quinzena,
   r.unidade,
-  m.key                         as motivo,
-  sum((m.value)::int)           as leads
+  m                             as motivo,
+  count(*)                      as relatorios
 from public.relatorios r,
-     jsonb_each(coalesce(r.motivos,'{}'::jsonb)) m
+     unnest(coalesce(r.motivos,'{}'::text[])) m
 group by 1,2,3
 order by 4 desc;
 
--- Distribuição real de conta de luz: compare com a faixa que os anúncios prometem
+-- Distribuição da faixa média de conta por quinzena: compare com o que os anúncios prometem
 create or replace view public.v_faixas_conta as
 select
-  r.quinzena,
-  f.key                         as faixa,
-  sum((f.value)::int)           as leads
-from public.relatorios r,
-     jsonb_each(coalesce(r.faixas,'{}'::jsonb)) f
+  quinzena,
+  faixa_media                   as faixa,
+  count(*)                      as relatorios,
+  sum(recebidos)                as leads
+from public.relatorios
+where faixa_media is not null
 group by 1,2
 order by 1,2;
 
@@ -206,11 +203,10 @@ select
   taxa_qualificacao,
   desqualificados,
   nao_responderam + numero_invalido as leads_perdidos_sem_contato,
+  propostas,
   vendas,
   taxa_fechamento,
-  receita,
-  ticket_medio,
-  conta_media,
+  faixa_media,
   leads_desalinhados
 from public.relatorios
 order by quinzena, unidade;
@@ -222,10 +218,10 @@ select
   quinzena,
   recebidos,
   taxa_qualificacao,
-  conta_media,
+  faixa_media,
   taxa_qualificacao - lag(taxa_qualificacao) over (partition by unidade order by registrado_em)
     as variacao_qualificacao,
-  conta_media - lag(conta_media) over (partition by unidade order by registrado_em)
-    as variacao_conta
+  lag(faixa_media) over (partition by unidade order by registrado_em)
+    as faixa_quinzena_anterior
 from public.relatorios
 order by unidade, registrado_em;
