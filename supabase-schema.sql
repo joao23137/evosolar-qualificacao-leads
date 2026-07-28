@@ -10,7 +10,7 @@
 --   4. Settings > API: copie a Project URL e a chave anon/publishable
 --   5. Me mande esses dois valores que eu fixo no formulário
 --
--- MODELO: 1 relatório = 1 unidade × 1 quinzena.
+-- MODELO: 1 relatório = 1 BU × 1 quinzena.
 --   relatorios            os números consolidados
 --   relatorio_criativos   uma linha por criativo daquele relatório
 --
@@ -23,12 +23,12 @@
 
 create table if not exists public.relatorios (
   id                bigserial primary key,
-  relatorio_id      text        not null unique,   -- R-<unidade>-<quinzena>, idempotente
+  relatorio_id      text        not null unique,   -- R-<bu>-<quinzena>, idempotente
   registrado_em     timestamptz not null,
   criado_em         timestamptz not null default now(),
 
   -- 1 · identificação
-  unidade           text,
+  bu                text,         -- Evoflex, Franqueadora, Franquia Matriz, Evomob, Visol, Projelux
   responsavel       text,
   quinzena          text,
 
@@ -66,7 +66,7 @@ create table if not exists public.relatorios (
 );
 
 create index if not exists rel_quinzena_idx on public.relatorios (quinzena);
-create index if not exists rel_unidade_idx  on public.relatorios (unidade);
+create index if not exists rel_bu_idx       on public.relatorios (bu);
 
 -- ============================================================
 -- TABELA FILHA — desempenho por criativo
@@ -75,7 +75,7 @@ create index if not exists rel_unidade_idx  on public.relatorios (unidade);
 create table if not exists public.relatorio_criativos (
   id                bigserial primary key,
   relatorio_id      text not null references public.relatorios(relatorio_id) on delete cascade,
-  unidade           text,
+  bu                text,         -- Evoflex, Franqueadora, Franquia Matriz, Evomob, Visol, Projelux
   quinzena          text,
   campanha          text,
   conjunto          text,
@@ -173,7 +173,7 @@ order by 3 desc;
 create or replace view public.v_motivos_perda as
 select
   r.quinzena,
-  r.unidade,
+  r.bu,
   m                             as motivo,
   count(*)                      as relatorios
 from public.relatorios r,
@@ -193,11 +193,11 @@ where faixa_media is not null
 group by 1,2
 order by 1,2;
 
--- Funil por unidade e quinzena
+-- Funil por BU e quinzena
 create or replace view public.v_funil as
 select
   quinzena,
-  unidade,
+  bu,
   recebidos,
   contatados,
   taxa_contato,
@@ -213,19 +213,19 @@ select
   faixa_media,
   leads_desalinhados
 from public.relatorios
-order by quinzena, unidade;
+order by quinzena, bu;
 
--- Evolução: a qualidade está subindo ou caindo, por unidade
+-- Evolução: a qualidade está subindo ou caindo, por BU
 create or replace view public.v_evolucao as
 select
-  unidade,
+  bu,
   quinzena,
   recebidos,
   taxa_qualificacao,
   faixa_media,
-  taxa_qualificacao - lag(taxa_qualificacao) over (partition by unidade order by registrado_em)
+  taxa_qualificacao - lag(taxa_qualificacao) over (partition by bu order by registrado_em)
     as variacao_qualificacao,
-  lag(faixa_media) over (partition by unidade order by registrado_em)
+  lag(faixa_media) over (partition by bu order by registrado_em)
     as faixa_quinzena_anterior
 from public.relatorios
-order by unidade, registrado_em;
+order by bu, registrado_em;

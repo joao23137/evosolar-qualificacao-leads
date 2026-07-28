@@ -152,6 +152,7 @@
   .align.ok .tag{background:var(--ok);color:var(--surface)} .align.ok{color:var(--ok)}
   .align.baixo .tag{background:var(--bad);color:var(--surface)} .align.baixo{color:var(--bad)}
   .align.alto .tag{background:var(--accent);color:var(--surface)} .align.alto{color:var(--accent-ink)}
+  .align.limite .tag{background:var(--hold);color:var(--surface)} .align.limite{color:var(--hold)}
   .align.neutro .tag{background:var(--muted);color:var(--surface)} .align.neutro{color:var(--muted)}
 
   /* conferência de soma */
@@ -275,7 +276,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="panel" id="panel" aria-label="Painel">
   <div class="panel-head">
-    <h2>Painel da unidade</h2>
+    <h2>Painel da BU</h2>
     <button class="icon-btn" id="btnClose" type="button" style="margin-left:auto">Fechar</button>
   </div>
   <div class="panel-body" id="panelBody"></div>
@@ -288,8 +289,7 @@
    CONFIG — edite as listas a cada quinzena
    ============================================================ */
 const CFG = {
-  unidades:['Marília/SP','Niterói/Maricá','Itaocara','Volta Redonda','Resende','Brasília',
-            'Itaperuna','Cantagalo','Londrina','Outra'],
+  bus:['Evoflex','Franqueadora','Franquia Matriz','Evomob','Visol','Projelux'],
   quinzenas:['1ª quinzena de agosto/2026','2ª quinzena de agosto/2026',
              '1ª quinzena de setembro/2026','2ª quinzena de setembro/2026'],
   campanhas:['[MARILIA]-[FORMS-LEADS]','[NITEROI]-[FORMS-LEADS]','[ITAOCARA]-[FORMS-LEADS]',
@@ -304,7 +304,7 @@ const CFG = {
           'Acima de R$ 3.000','Não apurado'],
   motivos:['Conta de luz abaixo do mínimo viável','Não é o decisor (cônjuge / sócio decide)',
            'É inquilino, não é proprietário do imóvel','Telhado inviável (estrutura, área ou sombreamento)',
-           'Fora da área de atendimento da unidade','Só queria saber preço, sem intenção real',
+           'Fora da área de atendimento','Só queria saber preço, sem intenção real',
            'Já possui sistema fotovoltaico instalado','Buscava outro produto (BESS / EvoFlex / Zero Grid)',
            'Sem condição financeira','Lead duplicado (já estava na base)',
            'Contato inválido / número não existe','Menor de idade ou dado falso',
@@ -315,33 +315,29 @@ const CFG = {
   sync:{ sheetsUrl:'', sheetsToken:'', supUrl:'', supKey:'', supTable:'relatorios' }
 };
 
-/* faixa que o criativo promete, lida do próprio nome */
-const FAIXA_CRIATIVO = {
-  'CONTA-ATE300':    {min:0,    max:300,      rotulo:'até R$ 300'},
-  'CONTA-300A500':   {min:300,  max:500,      rotulo:'R$ 300 a R$ 500'},
-  'CONTA-500A1000':  {min:500,  max:1000,     rotulo:'R$ 500 a R$ 1.000'},
-  'CONTA-ACIMA1000': {min:1000, max:Infinity, rotulo:'acima de R$ 1.000'}
-};
+/* As faixas se encostam nas bordas (1.000 está em duas), então a comparação
+   é por POSIÇÃO na lista, não por valor. Faixa vizinha não é desalinhamento. */
+const ORDEM_FAIXA = ['Até R$ 300','R$ 300 a R$ 500','R$ 500 a R$ 1.000',
+                     'R$ 1.000 a R$ 3.000','Acima de R$ 3.000'];
 
-/* faixa marcada no formulário, em números, para poder comparar */
-const FAIXA_VALOR = {
-  'Até R$ 300':          {min:0,    max:300},
-  'R$ 300 a R$ 500':     {min:300,  max:500},
-  'R$ 500 a R$ 1.000':   {min:500,  max:1000},
-  'R$ 1.000 a R$ 3.000': {min:1000, max:3000},
-  'Acima de R$ 3.000':   {min:3000, max:Infinity}
+/* faixa que o criativo promete, lida do próprio nome, como intervalo de posições */
+const FAIXA_CRIATIVO = {
+  'CONTA-ATE300':    {de:0, ate:0, rotulo:'até R$ 300'},
+  'CONTA-300A500':   {de:1, ate:1, rotulo:'R$ 300 a R$ 500'},
+  'CONTA-500A1000':  {de:2, ate:2, rotulo:'R$ 500 a R$ 1.000'},
+  'CONTA-ACIMA1000': {de:3, ate:4, rotulo:'acima de R$ 1.000'}
 };
 
 /* ============================================================
-   ESTRUTURA — 1 envio = 1 unidade × 1 quinzena
+   ESTRUTURA — 1 envio = 1 BU × 1 quinzena
    ============================================================ */
 const STEPS = [
 
 { id:'s1', n:'1', title:'Identificação',
-  help:'Um relatório por unidade, por quinzena. Todos os números saem do Visol — '+
+  help:'Um relatório por BU, por quinzena. Todos os números saem do Visol — '+
        'filtre os leads da quinzena que vieram de tráfego pago e transcreva.',
   fields:[
-    {k:'unidade',t:'select',o:CFG.unidades,l:'Unidade',req:1},
+    {k:'bu',t:'select',o:CFG.bus,l:'BU',req:1},
     {k:'responsavel',t:'text',l:'Quem está preenchendo',req:1},
     {k:'quinzena',t:'select',o:CFG.quinzenas,l:'Quinzena de referência',req:1}
   ]},
@@ -425,10 +421,10 @@ function seed(){
   const ident = load(KEY_ID,{}), rascunho = load(KEY_DRAFT,null);
   const p = new URLSearchParams(location.search);
   state = rascunho || {motivos:[],linhas:[novaLinha()]};
-  if(p.get('unidade'))  state.unidade  = p.get('unidade');
+  if(p.get('bu'))       state.bu       = p.get('bu');
   if(p.get('quinzena')) state.quinzena = p.get('quinzena');
   if(p.get('resp'))     state.responsavel = p.get('resp');
-  state.unidade     = state.unidade     || ident.unidade || '';
+  state.bu          = state.bu          || ident.bu || '';
   state.responsavel = state.responsavel || ident.responsavel || '';
   state.quinzena    = state.quinzena    || ident.quinzena || CFG.quinzenas[0];
   if(!Array.isArray(state.motivos)) state.motivos=[];
@@ -511,15 +507,21 @@ function cheqComercial(){
 function alinhamento(linha){
   if(!linha.criativo) return null;
   const p = FAIXA_CRIATIVO[linha.criativo];
-  const r = FAIXA_VALOR[linha.faixa];
   if(!p) return sinal('neutro','Sem faixa','Este criativo não promete valor de conta, então não há faixa para comparar.');
-  if(!linha.faixa || !r)
+  const i = ORDEM_FAIXA.indexOf(linha.faixa);
+  if(i<0)
     return sinal('neutro','Falta a faixa','O criativo promete '+p.rotulo+'. Marque a faixa da conta para saber se entregou.');
-  if(r.max<=p.min)
-    return sinal('baixo','Abaixo','Promete '+p.rotulo+' mas entregou '+linha.faixa+'. Está puxando público abaixo da faixa — candidato a pausar ou ajustar segmentação.');
-  if(r.min>=p.max)
-    return sinal('alto','Acima','Promete '+p.rotulo+' e entregou '+linha.faixa+'. Lead melhor que o prometido — teste um criativo de faixa mais alta.');
-  return sinal('ok','Alinhado','Promete '+p.rotulo+' e entregou '+linha.faixa+'. Criativo honesto — vale escalar.');
+
+  if(i>=p.de && i<=p.ate)
+    return sinal('ok','Alinhado','Promete '+p.rotulo+' e entregou '+linha.faixa+'. Criativo honesto — vale escalar.');
+  if(i===p.de-1 || i===p.ate+1)
+    return sinal('limite','No limite','Promete '+p.rotulo+' e entregou '+linha.faixa+
+      ', a faixa vizinha. Aceitável, mas vale acompanhar na próxima quinzena.');
+  if(i<p.de)
+    return sinal('baixo','Abaixo','Promete '+p.rotulo+' mas entregou '+linha.faixa+
+      '. Está puxando público bem abaixo da faixa — candidato a pausar ou ajustar segmentação.');
+  return sinal('alto','Acima','Promete '+p.rotulo+' e entregou '+linha.faixa+
+    '. Lead bem melhor que o prometido — teste um criativo de faixa mais alta.');
 }
 
 /* ============================================================
@@ -734,12 +736,12 @@ $('#btnNext').addEventListener('click',()=>{
   cur=STEPS[i+1].id; render();
 });
 
-function idRelatorio(){ return 'R-'+slug(state.unidade)+'-'+slug(state.quinzena); }
+function idRelatorio(){ return 'R-'+slug(state.bu)+'-'+slug(state.quinzena); }
 
 function salvar(){
   const id = idRelatorio();
   const anterior = relatorios.findIndex(r=>r._id===id);
-  if(anterior>=0 && !confirm('Já existe um relatório desta unidade para esta quinzena.\n\n'+
+  if(anterior>=0 && !confirm('Já existe um relatório desta BU para esta quinzena.\n\n'+
      'Continuar substitui os números anteriores. Prosseguir?')) return;
 
   const linhasOk = (state.linhas||[]).filter(l=>l.criativo);
@@ -761,14 +763,14 @@ function salvar(){
 
   if(anterior>=0) relatorios[anterior]=rec; else relatorios.push(rec);
   save(KEY,relatorios);
-  save(KEY_ID,{unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena});
+  save(KEY_ID,{bu:state.bu,responsavel:state.responsavel,quinzena:state.quinzena});
   localStorage.removeItem(KEY_DRAFT);
   finished=true; render();
   sincronizar(true);
 }
 
 function novoRelatorio(){
-  const keep={unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena};
+  const keep={bu:state.bu, responsavel:state.responsavel, quinzena:state.quinzena};
   state=Object.assign({},keep,{motivos:[],linhas:[novaLinha()]});
   finished=false; cur='s1'; showErrors=false; guardaRascunho(); render();
 }
@@ -777,12 +779,12 @@ function renderDone(){
   const r = relatorios[relatorios.length-1] || {};
   $('#rail').innerHTML = STEPS.map(()=>`<div class="cell feito"></div>`).join('');
   $('#railStep').textContent='Relatório salvo';
-  $('#railTitle').textContent=r.unidade||'';
+  $('#railTitle').textContent=r.bu||'';
   $('#main').innerHTML =
     `<div class="saved">
        <div class="big">${num(r.recebidos)}</div>
        <h1>Relatório salvo</h1>
-       <p>${esc(r.unidade||'')} — ${esc(r.quinzena||'')}<br>${destinoTexto()}</p>
+       <p>${esc(r.bu||'')} — ${esc(r.quinzena||'')}<br>${destinoTexto()}</p>
        <div class="resumo">
          <div class="l"><span>Leads recebidos</span><b>${num(r.recebidos)}</b></div>
          <div class="l"><span>Falou com</span><b>${num(r.contatados)} (${num(r.taxa_contato)}%)</b></div>
@@ -890,7 +892,7 @@ function renderPanel(){
         <button class="btn" id="impBtn" type="button">Importar JSON</button>
       </div>
       <input type="file" id="impFile" accept="application/json,.json" hidden>
-      <p class="note" style="margin-top:10px">O JSON junta as unidades num arquivo só antes da
+      <p class="note" style="margin-top:10px">O JSON junta as BUs num arquivo só antes da
         planilha final.</p>
     </div>
 
@@ -916,7 +918,7 @@ function renderPanel(){
 
     <div class="block"><h3>Relatórios neste aparelho</h3>
       ${n?relatorios.slice().reverse().map(r=>`<div class="item">
-        <span class="nm">${esc(r.unidade||'?')}</span>
+        <span class="nm">${esc(r.bu||'?')}</span>
         <span class="mt">${esc(String(r.quinzena||'').replace(' quinzena de',''))} · ${num(r.recebidos)} leads</span>
         ${syncAtivo()?`<span class="dot ${((temSheets()&&!r._sheets)||(temBanco()&&!r._sup))?'pend':'sent'}"></span>`:''}
       </div>`).join(''):'<p class="note">Nenhum relatório salvo ainda.</p>'}
@@ -932,9 +934,9 @@ function renderPanel(){
   if(ca) ca.addEventListener('click',()=>copiar(relatorios.map(linhaTSV).join('\n')));
   const cc=$('#copiarCab');
   if(cc) cc.addEventListener('click',()=>copiar(cabecalhoTSV()));
-  $('#expCsv').addEventListener('click',()=>baixar(csvConsolidado(),'relatorios-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
-  $('#expCsvCri').addEventListener('click',()=>baixar(csvCriativos(),'criativos-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
-  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(relatorios,null,1),'relatorios-'+slug(state.unidade||'evosolar')+'.json','application/json'));
+  $('#expCsv').addEventListener('click',()=>baixar(csvConsolidado(),'relatorios-'+slug(state.bu||'evosolar')+'.csv','text/csv'));
+  $('#expCsvCri').addEventListener('click',()=>baixar(csvCriativos(),'criativos-'+slug(state.bu||'evosolar')+'.csv','text/csv'));
+  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(relatorios,null,1),'relatorios-'+slug(state.bu||'evosolar')+'.json','application/json'));
   $('#impBtn').addEventListener('click',()=>$('#impFile').click());
   $('#impFile').addEventListener('change',importar);
   const dl=$('#delLast'), da=$('#delAll');
@@ -989,7 +991,7 @@ const COLS = (()=>{
   return c;
 })();
 
-const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'unidade',l:'Unidade'},{k:'quinzena',l:'Quinzena'},
+const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'bu',l:'BU'},{k:'quinzena',l:'Quinzena'},
   {k:'campanha',l:'Campanha'},{k:'conjunto',l:'Conjunto'},{k:'criativo',l:'Criativo'},
   {k:'leads',l:'Leads'},{k:'qualificados',l:'Qualificados'},
   {k:'taxa_qualificacao',l:'Taxa de qualificação (%)'},
@@ -998,7 +1000,9 @@ const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'unidade',l:'Unidade'},{k:'q
 function valorCol(r,k){
   if(k==='qtd_criativos') return (r.linhas||[]).length;
   const v=r[k];
-  return Array.isArray(v) ? v.join('; ') : v;
+  // " | " e não "; ": ponto e vírgula é o separador do CSV e desloca as colunas
+  // em qualquer importação que não honre as aspas
+  return Array.isArray(v) ? v.join(' | ') : v;
 }
 const cel = v => { const s=String(v==null?'':v); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
 
@@ -1015,7 +1019,7 @@ function csvConsolidado(){
 function csvCriativos(){
   const linhas=[];
   relatorios.forEach(r=>(r.linhas||[]).forEach(l=>linhas.push(
-    COLS_CRI.map(c=>cel(['_id','unidade','quinzena'].indexOf(c.k)>=0?r[c.k]:l[c.k])).join(';'))));
+    COLS_CRI.map(c=>cel(['_id','bu','quinzena'].indexOf(c.k)>=0?r[c.k]:l[c.k])).join(';'))));
   return '﻿'+COLS_CRI.map(c=>cel(c.l)).join(';')+'\r\n'+linhas.join('\r\n');
 }
 
@@ -1105,7 +1109,7 @@ function paraBanco(r){
 }
 function criativosParaBanco(r){
   return (r.linhas||[]).map(l=>({
-    relatorio_id:r._id, unidade:r.unidade, quinzena:r.quinzena,
+    relatorio_id:r._id, bu:r.bu, quinzena:r.quinzena,
     campanha:l.campanha||null, conjunto:l.conjunto||null, criativo:l.criativo||null,
     leads:num(l.leads)||null, qualificados:num(l.qualificados)||null,
     faixa:l.faixa||null, alinhamento:l.alinhamento||null,
