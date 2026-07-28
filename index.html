@@ -209,6 +209,25 @@
     font-size:12px;font-weight:600;cursor:pointer}
   .linkline button:hover{border-color:var(--accent);color:var(--accent)}
   .note{font-size:12.5px;color:var(--muted);line-height:1.5}
+  /* estado de sincronização */
+  .icon-btn b.pend{color:var(--bad)}
+  .icon-btn b.sent{color:var(--ok)}
+  .icon-btn b.sending{color:var(--muted)}
+  .syncrow{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
+  .dot.sent{background:var(--ok)}
+  .dot.pend{background:var(--bad)}
+  .dot.off{background:var(--cell-off)}
+  .cfg summary{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    font-weight:650;cursor:pointer;list-style:none}
+  .cfg summary::after{content:" ▾";color:var(--accent)}
+  .cfg[open] summary{margin-bottom:10px}
+  .cfg[open] summary::after{content:" ▴"}
+  .cfg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  .cfg input{font-size:13px;font-family:var(--mono)}
+  .cfg code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:1px 4px;
+    border-radius:3px}
+
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:40;
     background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;
     font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s}
@@ -288,6 +307,16 @@ const CFG = {
             'Desconfiança da empresa / medo de golpe','Crédito reprovado','Quer esperar / decidir depois',
             'Está comparando com concorrente','Dúvida sobre telhado ou estrutura','Vai mudar de imóvel',
             'Cônjuge ou sócio não aprovou','Dúvida técnica não resolvida','Sem objeção declarada']
+};
+
+/* Destinos de gravação. Preencha aqui para valer em TODOS os aparelhos.
+   Cada vendedor também pode colar no Painel > Configurar envio (vale só no aparelho dele). */
+CFG.sync = {
+  sheetsUrl:   '',        // URL /exec do Apps Script publicado
+  sheetsToken: '',        // mesma senha definida no script (opcional, mas recomendado)
+  supUrl:      '',        // https://xxxx.supabase.co
+  supKey:      '',        // chave anon (publishable) do projeto
+  supTable:    'leads'
 };
 
 const FAIXAS = {
@@ -635,10 +664,12 @@ function salvarLead(){
     alinhamento: a ? (a.tag==='Alinhado'?'Alinhado':a.tag==='Abaixo'?'Abaixo da faixa':a.tag==='Acima'?'Acima da faixa':'Sem faixa') : 'Sem valor',
     dias_ate_contato: dias(state.data_entrada, state.data_contato)
   });
+  rec._sheets = 0; rec._sup = 0;
   leads.push(rec);
   save(KEY,leads);
   save(KEY_ID,{unidade:state.unidade,responsavel:state.responsavel,quinzena:state.quinzena});
   finished=true; render();
+  sincronizar(true);
 }
 function dias(a,b){
   if(!a||!b) return '';
@@ -649,6 +680,16 @@ function novoLead(){
   const keep = {unidade:state.unidade, responsavel:state.responsavel, quinzena:state.quinzena};
   state = Object.assign({}, keep, {data_entrada:hoje()});
   finished=false; cur='s2'; showErrors=false; render();
+}
+
+function destinoTexto(){
+  const n=leads.length, p=pendentes().length;
+  if(!syncAtivo())
+    return n+' lead'+(n>1?'s':'')+' guardado'+(n>1?'s':'')+' neste aparelho. '+
+           'Ao terminar a quinzena, abra o Painel e envie o arquivo.';
+  if(!p) return 'Enviado para o sistema. '+n+' lead'+(n>1?'s':'')+' lançado'+(n>1?'s':'')+' nesta quinzena.';
+  return 'Guardado no aparelho — '+p+' aguardando envio. '+
+         'Assim que houver sinal, vai sozinho. Pode continuar lançando.';
 }
 
 function renderDone(){
@@ -662,8 +703,7 @@ function renderDone(){
        <div class="big">${leads.length}</div>
        <h1>Lead salvo</h1>
        <p><strong>${esc(last.nome||'')}</strong> — <span class="chip ${cls}">${esc(last.status||'')}</span><br>
-          ${leads.length} lead${leads.length>1?'s':''} guardado${leads.length>1?'s':''} neste aparelho.
-          Ao terminar a quinzena, abra o Painel e envie o arquivo.</p>
+          ${destinoTexto()}</p>
      </div>`;
   $('#btnNext').textContent='Lançar próximo lead';
   $('#btnBack').disabled=true;
@@ -676,11 +716,12 @@ function renderDone(){
 $('#btnPanel').addEventListener('click',openPanel);
 $('#btnClose').addEventListener('click',closePanel);
 $('#scrim').addEventListener('click',closePanel);
-function openPanel(){ renderPanel(); $('#panel').classList.add('on'); $('#scrim').classList.add('on'); }
+function openPanel(){ renderPanel(); $('#panel').classList.add('on'); $('#scrim').classList.add('on');
+  if(pendentes().length) sincronizar(true); }
 function closePanel(){ $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
 function renderPanel(){
-  const n=leads.length;
+  const n=leads.length, pend=pendentes().length;
   const q=leads.filter(l=>l.status==='Qualificado').length;
   const d=leads.filter(l=>l.status==='Desqualificado').length;
   const fechou=leads.filter(l=>l.fechou==='Sim');
@@ -708,19 +749,58 @@ function renderPanel(){
       ${fechou.length?`<div class="note" style="margin-top:6px"><strong>Vendas fechadas:</strong> ${fechou.length}</div>`:''}
     </div>`:''}
 
-    <div class="block"><h3>Enviar para o marketing</h3>
+    <div class="block"><h3>Envio automático</h3>
+      ${syncAtivo() ? `
+        <div class="syncrow">
+          <span class="dot ${pend?'pend':'sent'}"></span>
+          <span>${pend? pend+' lead'+(pend===1?'':'s')+' aguardando envio'
+                      : 'Todos os '+n+' lead'+(n===1?'':'s')+' já no sistema'}</span>
+        </div>
+        <div class="note" style="margin-top:6px">
+          Destinos: ${temSheets()?'planilha':''}${temSheets()&&temBanco()?' e ':''}${temBanco()?'banco de dados':''}.
+        </div>
+        ${(ultimoErro&&pend)?`<div class="note" style="margin-top:6px;color:var(--bad)">Última falha: ${esc(ultimoErro)}</div>`:''}
+        <div class="rowbtns" style="margin-top:10px">
+          <button class="btn ${pend?'primary':''}" id="syncNow" type="button"
+            ${sincronizando?'disabled':''}>${sincronizando?'Enviando…':'Sincronizar agora'}</button>
+        </div>`
+      : `<div class="syncrow"><span class="dot off"></span><span>Não configurado — os leads ficam só neste aparelho</span></div>
+         <div class="note" style="margin-top:6px">Configure abaixo para gravar direto na planilha e no banco.</div>`}
+    </div>
+
+    <div class="block"><h3>Enviar arquivo para o marketing</h3>
       <div class="rowbtns">
-        <button class="btn primary" id="expCsv" type="button">Baixar planilha (CSV)</button>
+        <button class="btn ${syncAtivo()?'':'primary'}" id="expCsv" type="button">Baixar planilha (CSV)</button>
         <button class="btn" id="expJson" type="button">Baixar backup (JSON)</button>
       </div>
       <div class="rowbtns" style="margin-top:8px">
         <button class="btn" id="impBtn" type="button">Importar JSON de outra unidade</button>
       </div>
       <input type="file" id="impFile" accept="application/json,.json" hidden>
-      <p class="note" style="margin-top:10px">Os leads ficam salvos só neste aparelho/navegador.
-        No fim da quinzena, baixe o CSV e mande para o marketing. O JSON serve para juntar
-        as unidades num arquivo só antes de exportar a planilha final.</p>
+      <p class="note" style="margin-top:10px">Serve como saída manual e backup, mesmo com o envio
+        automático ligado. O JSON junta unidades num arquivo só antes da planilha final.</p>
     </div>
+
+    <details class="block cfg">
+      <summary>Configurar envio</summary>
+      <label>URL do Apps Script (termina em /exec)</label>
+      <input type="url" id="cfgSheetsUrl" value="${esc(SYNC.sheetsUrl||'')}" placeholder="https://script.google.com/…/exec">
+      <label>Senha do script (token)</label>
+      <input type="text" id="cfgSheetsToken" value="${esc(SYNC.sheetsToken||'')}" placeholder="opcional">
+      <label>URL do Supabase</label>
+      <input type="url" id="cfgSupUrl" value="${esc(SYNC.supUrl||'')}" placeholder="https://xxxx.supabase.co">
+      <label>Chave anon do Supabase</label>
+      <input type="text" id="cfgSupKey" value="${esc(SYNC.supKey||'')}" placeholder="eyJ…">
+      <label>Tabela</label>
+      <input type="text" id="cfgSupTable" value="${esc(SYNC.supTable||'leads')}">
+      <div class="rowbtns" style="margin-top:10px">
+        <button class="btn primary" id="cfgSave" type="button">Salvar e testar</button>
+        <button class="btn" id="cfgTest" type="button">Só testar</button>
+      </div>
+      <p class="note" id="cfgStatus" style="margin-top:8px"></p>
+      <p class="note">Vale só neste aparelho. Para valer em todos, os valores entram no
+        <code>CFG.sync</code> do arquivo publicado.</p>
+    </details>
 
     <div class="block"><h3>Links por unidade (WhatsApp)</h3>
       ${CFG.unidades.map(u=>`<div class="linkline"><span>${esc(u)}</span>
@@ -734,12 +814,17 @@ function renderPanel(){
         <span class="chip ${l.status==='Qualificado'?'q':l.status==='Desqualificado'?'d':'a'}">${esc((l.status||'?').slice(0,3))}</span>
         <span class="nm">${esc(l.nome||'(sem nome)')}</span>
         <span class="mt">${l.valor_real?brl(l.valor_real):'—'}</span>
+        ${syncAtivo()?`<span class="dot ${((temSheets()&&!l._sheets)||(temBanco()&&!l._sup))?'pend':'sent'}"
+          title="${((temSheets()&&!l._sheets)||(temBanco()&&!l._sup))?'aguardando envio':'no sistema'}"></span>`:''}
       </div>`).join(''):'<p class="note">Nenhum lead lançado ainda.</p>'}
       ${n?`<div class="rowbtns" style="margin-top:12px">
         <button class="btn" id="delLast" type="button">Apagar último lead</button>
         <button class="btn" id="delAll" type="button">Limpar tudo</button></div>`:''}
     </div>`;
 
+  const sn=$('#syncNow'); if(sn) sn.addEventListener('click',()=>sincronizar(false));
+  const cs=$('#cfgSave'); if(cs) cs.addEventListener('click',salvarConfigSync);
+  const ct=$('#cfgTest'); if(ct) ct.addEventListener('click',testarConexao);
   $('#expCsv').addEventListener('click',()=>baixar(csv(),'leads-'+slug(state.unidade||'evosolar')+'.csv','text/csv'));
   $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(leads,null,1),'leads-'+slug(state.unidade||'evosolar')+'.json','application/json'));
   $('#impBtn').addEventListener('click',()=>$('#impFile').click());
@@ -844,10 +929,148 @@ function toast(msg){
 }
 
 /* ============================================================
+   SINCRONIZAÇÃO — local primeiro, envio depois
+   ============================================================ */
+const SYNC_KEY='evosolar_sync_v1';
+const NUMS=['tentativas','valor_real','consumo_kwh','nota','valor_proposta','potencia',
+            'valor_fechado','preco_concorrente','dias_ate_contato'];
+
+let SYNC = (()=>{
+  const local = load(SYNC_KEY,{}), out = Object.assign({supTable:'leads'}, CFG.sync||{});
+  Object.keys(local).forEach(k=>{ if(String(local[k]??'').trim()) out[k]=local[k]; });
+  return out;
+})();
+
+const temSheets = () => !!String(SYNC.sheetsUrl||'').trim();
+const temBanco  = () => !!(String(SYNC.supUrl||'').trim() && String(SYNC.supKey||'').trim());
+const syncAtivo = () => temSheets() || temBanco();
+const pendentes = () => leads.filter(l => (temSheets()&&!l._sheets) || (temBanco()&&!l._sup));
+
+/* achata o lead em colunas tipadas + guarda o original em raw */
+function paraBanco(l){
+  const o = {lead_id:l._id, registrado_em:l._ts, raw:l};
+  Object.keys(l).forEach(k=>{
+    if(k[0]==='_') return;
+    let v = l[k];
+    if(v===''||v==null){ o[k]=null; return; }
+    if(NUMS.indexOf(k)>=0){ v=Number(v); o[k]=isNaN(v)?null:v; return; }
+    o[k]=v;
+  });
+  return o;
+}
+
+/* corpo sem headers customizados => sem preflight CORS no Apps Script */
+async function enviarSheets(lead){
+  const r = await fetch(SYNC.sheetsUrl,{method:'POST',redirect:'follow',
+    body:JSON.stringify({token:SYNC.sheetsToken||'',cols:COLS,leads:[lead]})});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j = await r.json().catch(()=>null);
+  if(j && j.ok===false) throw new Error(j.error||'recusado pela planilha');
+}
+
+async function enviarBanco(lead){
+  const base = String(SYNC.supUrl).replace(/\/+$/,'');
+  const url = base+'/rest/v1/'+encodeURIComponent(SYNC.supTable||'leads')+'?on_conflict=lead_id';
+  const r = await fetch(url,{method:'POST',
+    headers:{'apikey':SYNC.supKey,'Authorization':'Bearer '+SYNC.supKey,
+             'Content-Type':'application/json',
+             'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify(paraBanco(lead))});
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text().catch(()=>'')).slice(0,140));
+}
+
+/* erro de rede em português de gente */
+function msgErro(e){
+  const m = String((e&&e.message)||e);
+  if(/failed to fetch|networkerror|load failed/i.test(m)) return 'sem conexão';
+  if(/HTTP 40[13]/.test(m))     return 'chave ou permissão recusada';
+  if(/HTTP 404/.test(m))        return 'endereço não encontrado';
+  if(/HTTP 409/.test(m))        return 'lead já estava gravado';
+  if(/HTTP 5\d\d/.test(m))      return 'servidor fora do ar';
+  if(/token/i.test(m))          return 'senha do script não confere';
+  if(/ocupada/i.test(m))        return 'planilha ocupada, tenta de novo';
+  return m.slice(0,90);
+}
+
+let sincronizando=false, ultimoErro='';
+async function sincronizar(silencioso){
+  if(sincronizando || !syncAtivo()) return;
+  const fila = pendentes();
+  if(!fila.length){ if(!silencioso) toast('Tudo já foi enviado'); return; }
+  sincronizando=true; ultimoErro=''; pintaSync();
+  let enviados=0, falhas=0;
+  for(const l of fila){
+    if(temSheets() && !l._sheets){
+      try{ await enviarSheets(l); l._sheets=1; enviados++; }
+      catch(e){ falhas++; ultimoErro='Planilha — '+msgErro(e); }
+    }
+    if(temBanco() && !l._sup){
+      try{ await enviarBanco(l); l._sup=1; enviados++; }
+      catch(e){
+        // 409 = já existe: considera entregue e para de tentar
+        if(/HTTP 409/.test(String(e.message))){ l._sup=1; enviados++; }
+        else { falhas++; ultimoErro='Banco — '+msgErro(e); }
+      }
+    }
+  }
+  save(KEY,leads);
+  sincronizando=false; pintaSync();
+  if(!silencioso || enviados){
+    if(falhas && !enviados) toast('Sem conexão — os leads ficam guardados');
+    else if(falhas) toast(enviados+' enviado(s), '+falhas+' na fila');
+    else toast('Sincronizado');
+  }
+}
+
+/* pinta o contador do topo conforme a fila */
+function pintaSync(){
+  const b=$('#cnt'); if(!b) return;
+  const p=pendentes().length;
+  b.textContent = leads.length;
+  b.title = syncAtivo() ? (p?p+' aguardando envio':'todos enviados') : 'envio automático não configurado';
+  b.className = syncAtivo() ? (sincronizando?'sending':(p?'pend':'sent')) : '';
+  // não redesenha o painel se a pessoa está mexendo na configuração
+  const cfgAberta = ($('.cfg')||{}).open;
+  if($('#panel').classList.contains('on') && !cfgAberta) renderPanel();
+}
+
+function salvarConfigSync(){
+  const g = id => ($('#'+id)||{}).value||'';
+  SYNC = Object.assign(SYNC,{sheetsUrl:g('cfgSheetsUrl').trim(),sheetsToken:g('cfgSheetsToken').trim(),
+    supUrl:g('cfgSupUrl').trim(),supKey:g('cfgSupKey').trim(),supTable:g('cfgSupTable').trim()||'leads'});
+  save(SYNC_KEY,SYNC);
+  toast('Configuração salva');
+  testarConexao();
+}
+
+async function testarConexao(){
+  const alvo=$('#cfgStatus'); if(alvo) alvo.textContent='Testando…';
+  const out=[];
+  if(temSheets()){
+    try{ const r=await fetch(SYNC.sheetsUrl+(SYNC.sheetsUrl.indexOf('?')<0?'?':'&')+'ping=1',{redirect:'follow'});
+         out.push('Planilha: '+(r.ok?'respondeu ✓':'HTTP '+r.status)); }
+    catch(e){ out.push('Planilha: não respondeu'); }
+  } else out.push('Planilha: não configurada');
+  if(temBanco()){
+    try{ const base=String(SYNC.supUrl).replace(/\/+$/,'');
+         const r=await fetch(base+'/rest/v1/'+(SYNC.supTable||'leads')+'?select=lead_id&limit=1',
+           {headers:{'apikey':SYNC.supKey,'Authorization':'Bearer '+SYNC.supKey}});
+         out.push('Banco: '+(r.ok?'respondeu ✓':'HTTP '+r.status)); }
+    catch(e){ out.push('Banco: não respondeu'); }
+  } else out.push('Banco: não configurado');
+  if(alvo) alvo.textContent=out.join(' · ');
+  pintaSync();
+}
+
+window.addEventListener('online',()=>sincronizar(true));
+
+/* ============================================================
    START
    ============================================================ */
 seed();
 render();
+pintaSync();
+if(pendentes().length) sincronizar(true);
 </script>
 
 </body>
