@@ -33,6 +33,8 @@ create table if not exists public.relatorios (
   quinzena          text,
 
   -- 2 · volume
+  -- Hierarquia: contatados + nao_responderam = recebidos.
+  -- numero_invalido é SUBCONJUNTO de nao_responderam, não soma com ele.
   recebidos         integer,
   contatados        integer,
   nao_responderam   integer,
@@ -202,7 +204,9 @@ select
   qualificados,
   taxa_qualificacao,
   desqualificados,
-  nao_responderam + numero_invalido as leads_perdidos_sem_contato,
+  nao_responderam                   as leads_sem_contato,
+  numero_invalido,
+  round(100.0 * numero_invalido / nullif(recebidos,0), 1) as pct_numero_invalido,
   propostas,
   vendas,
   taxa_fechamento,

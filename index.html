@@ -352,9 +352,11 @@ const STEPS = [
     {k:'recebidos',t:'int',l:'Leads recebidos na quinzena',req:1,
      h:'Total que chegou pelos anúncios, respondendo ou não.'},
     {k:'contatados',t:'int',l:'Com quantos você conseguiu falar',req:1},
-    {k:'nao_responderam',t:'int',l:'Quantos nunca responderam',req:1},
-    {k:'numero_invalido',t:'int',l:'Quantos com número inválido ou inexistente',req:1,
-     h:'Número que não existe, não é WhatsApp ou é de outra pessoa.'}
+    {k:'nao_responderam',t:'int',l:'Quantos nunca responderam',req:1,
+     h:'Todo lead que não deu retorno, inclusive os de número inválido.'},
+    {k:'numero_invalido',t:'int',l:'Desses, quantos tinham número inválido',req:1,
+     h:'Parte dos que não responderam: número que não existe, não é WhatsApp '+
+       'ou é de outra pessoa. É o melhor indício de lead falso no anúncio.'}
   ],
   check:cheqVolume },
 
@@ -453,10 +455,16 @@ function cheqVolume(){
   const r=num(state.recebidos), c=num(state.contatados),
         n=num(state.nao_responderam), i=num(state.numero_invalido);
   if(!r) return null;
-  const s=c+n+i;
-  if(s===r) return sinal('ok','Fecha','Os '+r+' leads recebidos estão todos classificados.');
-  if(s<r)  return sinal('bad','Faltam',(r-s)+' lead(s) sem classificação: falados, sem resposta e número inválido somam '+s+', mas você recebeu '+r+'.');
-  return sinal('bad','Sobram','A soma dá '+s+', mais que os '+r+' recebidos. Confira os números.');
+  // número inválido é subconjunto de quem não respondeu
+  if(i>n) return sinal('bad','Confira','Você marcou '+i+' com número inválido, mas só '+n+
+    ' que não responderam. O número inválido é parte de quem não respondeu, não uma categoria à parte.');
+  const s=c+n;
+  if(s===r) return sinal('ok','Fecha','Os '+r+' leads recebidos estão classificados: '+c+
+    ' falados e '+n+' sem resposta'+(i?', dos quais '+i+' com número inválido ('+pct(i,r)+'% do total)':'')+'.');
+  if(s<r)  return sinal('bad','Faltam',(r-s)+' lead(s) sem classificação: falados e sem resposta somam '+
+    s+', mas você recebeu '+r+'.');
+  return sinal('bad','Sobram','Falados e sem resposta somam '+s+', mais que os '+r+
+    ' recebidos. Confira os números.');
 }
 function cheqTriagem(){
   const c=num(state.contatados), q=num(state.qualificados),
