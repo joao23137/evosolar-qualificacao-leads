@@ -401,15 +401,17 @@ function load(k,fb){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r
 function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
 function seed(){
-  const ident = load(KEY_ID,{}), rascunho = load(KEY_DRAFT,null);
+  const rascunho = load(KEY_DRAFT,null);   // só o preenchimento em andamento
   const p = new URLSearchParams(location.search);
   state = rascunho || {motivos:[],criativos:{}};
   if(p.get('bu'))       state.bu       = p.get('bu');
   if(p.get('quinzena')) state.quinzena = p.get('quinzena');
   if(p.get('resp'))     state.responsavel = p.get('resp');
-  state.bu          = state.bu          || ident.bu || '';
-  state.responsavel = state.responsavel || ident.responsavel || '';
-  state.quinzena    = state.quinzena    || ident.quinzena || CFG.quinzenas[0];
+  // nada de BU ou quinzena pré-selecionada: cada relatório começa em branco,
+  // para ninguém lançar os números de uma BU no nome de outra
+  state.bu          = state.bu          || '';
+  state.quinzena    = state.quinzena    || '';
+  state.responsavel = state.responsavel || '';
   if(!Array.isArray(state.motivos)) state.motivos=[];
   if(!state.criativos || typeof state.criativos!=='object') state.criativos={};
 }
@@ -763,16 +765,20 @@ function salvar(){
 
   if(anterior>=0) relatorios[anterior]=rec; else relatorios.push(rec);
   save(KEY,relatorios);
-  save(KEY_ID,{bu:state.bu,responsavel:state.responsavel,quinzena:state.quinzena});
-  localStorage.removeItem(KEY_DRAFT);
+  limparFormulario();          // a parte de preencher zera; o histórico fica no Painel
   finished=true; render();
   sincronizar(true);
 }
 
+/* Zera só o que está sendo digitado. Os relatórios salvos ficam intactos
+   em KEY, que é o que o Painel lê. */
+function limparFormulario(){
+  state = {motivos:[], criativos:{}};
+  try{ localStorage.removeItem(KEY_DRAFT); localStorage.removeItem(KEY_ID); }catch(e){}
+}
+
 function novoRelatorio(){
-  const keep={bu:state.bu, responsavel:state.responsavel, quinzena:state.quinzena};
-  state=Object.assign({},keep,{motivos:[],criativos:{}});
-  finished=false; cur='s1'; showErrors=false; guardaRascunho(); render();
+  finished=false; cur='s1'; showErrors=false; render();
 }
 
 function renderDone(){
@@ -796,6 +802,9 @@ function renderDone(){
        <div class="rowbtns" style="margin-top:16px;max-width:420px;margin-left:auto;margin-right:auto">
          <button class="btn" id="copiarLinha" type="button">Copiar linha para a planilha</button>
        </div>
+       <p class="note" style="max-width:420px;margin:14px auto 0">
+         Os campos foram limpos para o próximo relatório. Este e os anteriores ficam guardados
+         no <strong>Painel</strong>, onde estão os totais e os arquivos.</p>
      </div>`;
   const cl=$('#copiarLinha');
   if(cl) cl.addEventListener('click',()=>copiar(linhaTSV(r)));
@@ -934,9 +943,9 @@ function renderPanel(){
   if(ca) ca.addEventListener('click',()=>copiar(relatorios.map(linhaTSV).join('\n')));
   const cc=$('#copiarCab');
   if(cc) cc.addEventListener('click',()=>copiar(cabecalhoTSV()));
-  $('#expCsv').addEventListener('click',()=>baixar(csvConsolidado(),'relatorios-'+slug(state.bu||'evosolar')+'.csv','text/csv'));
-  $('#expCsvCri').addEventListener('click',()=>baixar(csvCriativos(),'criativos-'+slug(state.bu||'evosolar')+'.csv','text/csv'));
-  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(relatorios,null,1),'relatorios-'+slug(state.bu||'evosolar')+'.json','application/json'));
+  $('#expCsv').addEventListener('click',()=>baixar(csvConsolidado(),'relatorios-'+sufixo()+'.csv','text/csv'));
+  $('#expCsvCri').addEventListener('click',()=>baixar(csvCriativos(),'criativos-'+sufixo()+'.csv','text/csv'));
+  $('#expJson').addEventListener('click',()=>baixar(JSON.stringify(relatorios,null,1),'relatorios-'+sufixo()+'.json','application/json'));
   $('#impBtn').addEventListener('click',()=>$('#impFile').click());
   $('#impFile').addEventListener('change',importar);
   const dl=$('#delLast'), da=$('#delAll');
@@ -972,6 +981,13 @@ function maisComum(arr){
 
 function slug(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
   .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'evosolar'; }
+
+/* nome do arquivo: o formulário zera após salvar, então usa a BU do último relatório */
+function sufixo(){
+  const bus=new Set(relatorios.map(r=>r.bu).filter(Boolean));
+  if(bus.size===1) return slug([...bus][0]);
+  return bus.size?'evosolar-'+bus.size+'-bus':'evosolar';
+}
 
 /* ============================================================
    COLUNAS E EXPORTAÇÃO
