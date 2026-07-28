@@ -77,22 +77,23 @@ create table if not exists public.relatorio_criativos (
   relatorio_id      text not null references public.relatorios(relatorio_id) on delete cascade,
   bu                text,         -- Evoflex, Franqueadora, Franquia Matriz, Evomob, Visol, Projelux
   quinzena          text,
-  campanha          text,
-  conjunto          text,
   criativo          text,
   leads             integer,
   qualificados      integer,
   taxa_qualificacao integer,
   faixa             text,         -- faixa de conta desses leads
-  alinhamento       text,         -- Alinhado / Abaixo / Acima / Sem faixa
+  alinhamento       text,         -- Alinhado / No limite / Abaixo / Acima / Sem faixa
   criado_em         timestamptz not null default now(),
-  unique (relatorio_id, campanha, criativo)
+  unique (relatorio_id, criativo)
 );
 
 create index if not exists cri_criativo_idx on public.relatorio_criativos (criativo);
-create index if not exists cri_campanha_idx on public.relatorio_criativos (campanha);
 
--- Nota sobre reenvio: o formulário faz upsert por (relatorio_id, campanha, criativo).
+-- Campanha e conjunto não são coletados de propósito: o Gerenciador de Anúncios já
+-- tem esses números com exatidão. O que só o comercial sabe é quantos qualificaram
+-- e qual era a conta real — é isso que estas colunas guardam.
+
+-- Nota sobre reenvio: o formulário faz upsert por (relatorio_id, criativo).
 -- Se o comercial REMOVER um criativo e reenviar, a linha antiga continua no banco.
 -- Para limpar quando isso acontecer:
 --   delete from public.relatorio_criativos
@@ -145,7 +146,6 @@ create policy "form confere existencia criativo"
 create or replace view public.v_criativo_desempenho as
 select
   c.quinzena,
-  c.campanha,
   c.criativo,
   c.faixa,
   c.alinhamento,
@@ -153,21 +153,21 @@ select
   sum(c.qualificados)                                           as qualificados,
   round(100.0 * sum(c.qualificados) / nullif(sum(c.leads),0), 1) as taxa_qualificacao
 from public.relatorio_criativos c
-group by 1,2,3,4,5
-order by 6 desc;
+group by 1,2,3,4
+order by 5 desc;
 
 -- Ranking de criativo que puxa público abaixo do prometido: candidatos a pausar
 create or replace view public.v_criativos_para_pausar as
 select
   criativo,
-  campanha,
-  sum(leads)                    as leads_desperdicados,
-  count(distinct quinzena)      as quinzenas_seguidas,
+  sum(leads)                        as leads_desperdicados,
+  count(distinct quinzena)          as quinzenas_seguidas,
+  count(distinct bu)                as bus_afetadas,
   string_agg(distinct faixa, ', ')  as faixas_entregues
 from public.relatorio_criativos
 where alinhamento = 'Abaixo'
-group by 1,2
-order by 3 desc;
+group by 1
+order by 2 desc;
 
 -- Por que perdemos: explode o array de motivos em linhas
 create or replace view public.v_motivos_perda as

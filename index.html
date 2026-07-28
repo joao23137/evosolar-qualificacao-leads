@@ -127,25 +127,23 @@
   .soma{margin-top:9px;font-size:12.5px;color:var(--muted);font-family:var(--mono);
     font-variant-numeric:tabular-nums}
 
-  /* linhas por campanha/criativo */
-  .rowcard{border:1px solid var(--line);border-radius:9px;padding:11px 12px 12px;background:var(--surface-2);
-    margin-bottom:9px}
-  .rowcard-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .rowcard-top .num{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--muted);font-weight:700;flex:1}
-  .del{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:12px;
-    font-weight:600;cursor:pointer;color:var(--muted)}
-  .del:hover{border-color:var(--bad);color:var(--bad)}
-  .rowgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .rowgrid .full{grid-column:1/-1}
-  .rowgrid label{display:block;font-size:11.5px;font-weight:650;color:var(--muted);
-    text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-  .rowgrid input,.rowgrid select{padding:8px 10px;font-size:15px}
-  .rowgrid select{padding-right:30px}
-  .rowgrid .prefix input{padding-left:34px}
-  .add{width:100%;padding:11px;border:1px dashed var(--line);border-radius:9px;background:none;
-    font-weight:650;font-size:14px;cursor:pointer;color:var(--accent)}
-  .add:hover{border-color:var(--accent);background:var(--accent-soft)}
+  /* grade de criativos: a linha se abre quando tem lead */
+  .gh{display:flex;align-items:center;gap:8px;padding:0 11px 6px;font-size:10.5px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .gh span:first-child{flex:1}
+  .gh span+span{width:62px;flex:none;text-align:center}
+  .gl{border:1px solid var(--line-soft);border-radius:8px;background:var(--surface-2);
+    padding:7px 9px;margin-bottom:5px}
+  .gl.on{border-color:var(--accent);background:var(--accent-soft)}
+  .gl-top{display:flex;align-items:center;gap:8px}
+  .gl-nome{flex:1;min-width:0;font-size:13.5px;font-weight:600;font-family:var(--mono);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gl-top input{width:62px;flex:none;text-align:center;padding:7px 4px;font-size:15px;
+    background:var(--surface)}
+  .gl.on .gl-top input{border-color:var(--accent)}
+  .gl-mais{display:none;margin-top:8px}
+  .gl.on .gl-mais{display:block}
+  .gl-mais select{font-size:13.5px;padding:8px 10px;background:var(--surface)}
   .align{margin-top:8px;font-size:12px;line-height:1.4;display:flex;gap:7px;align-items:flex-start}
   .align .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
     font-weight:700;padding:2px 5px;border-radius:4px;flex:none;margin-top:1px}
@@ -292,12 +290,8 @@ const CFG = {
   bus:['Evoflex','Franqueadora','Franquia Matriz','Evomob','Visol','Projelux'],
   quinzenas:['1ª quinzena de agosto/2026','2ª quinzena de agosto/2026',
              '1ª quinzena de setembro/2026','2ª quinzena de setembro/2026'],
-  campanhas:['[MARILIA]-[FORMS-LEADS]','[NITEROI]-[FORMS-LEADS]','[ITAOCARA]-[FORMS-LEADS]',
-             '[VOLTA-REDONDA]-[FORMS-LEADS]','[RESENDE]-[FORMS-LEADS]','[BRASILIA]-[FORMS-LEADS]',
-             '[ITAPERUNA]-[FORMS-LEADS]','[CANTAGALO]-[FORMS-LEADS]','[LONDRINA]-[BESS]',
-             'EvoFlex','Não sei identificar'],
-  conjuntos:['Amplo','Interesses - Energia Solar','Remarketing','Lookalike',
-             'Proprietários de imóvel','Não sei identificar'],
+  /* Um item por criativo em veiculação. Criativo cujo nome declara faixa de conta
+     (CONTA-ATE300, CONTA-500A1000...) ganha o veredito automático de alinhamento. */
   criativos:['CONTA-ATE300','CONTA-300A500','CONTA-500A1000','CONTA-ACIMA1000','PATRIMONIO-01',
              'AUTONOMIA-01','BESS-CONTINUIDADE','EVOFLEX-OBJECAO','Não sei identificar'],
   faixas:['Até R$ 300','R$ 300 a R$ 500','R$ 500 a R$ 1.000','R$ 1.000 a R$ 3.000',
@@ -365,28 +359,17 @@ const STEPS = [
   ],
   check:cheqTriagem },
 
-{ id:'s4', n:'4', title:'Conta de luz apurada',
-  help:'O dado mais importante do relatório: é ele que mostra se o anúncio atrai o público que promete.',
+{ id:'s5', n:'4', title:'Desempenho por criativo',
+  help:'Preencha só os criativos que trouxeram lead. Ao digitar os leads, o criativo abre '+
+       'para você marcar a faixa de conta daqueles leads — e o veredito sai na hora.',
   fields:[
-    {k:'faixa_media',t:'radio',o:CFG.faixas,l:'Em qual faixa fica a média das contas de luz?',req:1,
-     h:'Marque a faixa onde caiu a maioria. É o valor confirmado no atendimento, não o do anúncio.'}
+    {k:'criativos',t:'grid',o:CFG.criativos,l:'Leads e qualificados de cada criativo',req:1,
+     h:'Deixe em branco o que não rodou. Campanha e conjunto não são pedidos: '+
+       'isso o Gerenciador de Anúncios já sabe com exatidão.'}
   ],
-  check:cheqFaixa },
+  check:cheqCriativos },
 
-{ id:'s5', n:'5', title:'Por campanha e criativo',
-  help:'Uma linha por criativo que trouxe lead na quinzena. É esta quebra que diz qual anúncio pausar.',
-  fields:[
-    {k:'linhas',t:'rows',l:'Criativos que trouxeram lead',req:1,
-     cols:[{k:'campanha',l:'Campanha',t:'select',o:CFG.campanhas,full:1},
-           {k:'conjunto',l:'Conjunto',t:'select',o:CFG.conjuntos,full:1},
-           {k:'criativo',l:'Criativo',t:'select',o:CFG.criativos,full:1},
-           {k:'leads',l:'Leads',t:'int'},
-           {k:'qualificados',l:'Qualificados',t:'int'},
-           {k:'faixa',l:'Faixa da conta desses leads',t:'select',o:CFG.faixas,full:1}]}
-  ],
-  check:cheqLinhas },
-
-{ id:'s6', n:'6', title:'Motivos de perda',
+{ id:'s6', n:'5', title:'Motivos de perda',
   help:'Marque os motivos que apareceram na quinzena, como registrados no Visol. '+
        'É o campo que corrige segmentação e criativo.',
   fields:[
@@ -395,7 +378,7 @@ const STEPS = [
   ],
   check:cheqMotivos },
 
-{ id:'s7', n:'7', title:'Resultado comercial',
+{ id:'s7', n:'6', title:'Resultado comercial',
   help:'Os números de fechamento da quinzena, como estão no CRM.',
   fields:[
     {k:'propostas',t:'int',l:'Propostas enviadas',req:1},
@@ -420,7 +403,7 @@ function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} 
 function seed(){
   const ident = load(KEY_ID,{}), rascunho = load(KEY_DRAFT,null);
   const p = new URLSearchParams(location.search);
-  state = rascunho || {motivos:[],linhas:[novaLinha()]};
+  state = rascunho || {motivos:[],criativos:{}};
   if(p.get('bu'))       state.bu       = p.get('bu');
   if(p.get('quinzena')) state.quinzena = p.get('quinzena');
   if(p.get('resp'))     state.responsavel = p.get('resp');
@@ -428,10 +411,17 @@ function seed(){
   state.responsavel = state.responsavel || ident.responsavel || '';
   state.quinzena    = state.quinzena    || ident.quinzena || CFG.quinzenas[0];
   if(!Array.isArray(state.motivos)) state.motivos=[];
-  if(!state.linhas || !state.linhas.length) state.linhas=[novaLinha()];
+  if(!state.criativos || typeof state.criativos!=='object') state.criativos={};
 }
-function novaLinha(){ return {campanha:'',conjunto:'',criativo:'',leads:'',qualificados:'',faixa:''}; }
 function guardaRascunho(){ save(KEY_DRAFT,state); }
+
+/* os criativos preenchidos, como lista — é o formato que a planilha e o banco esperam */
+function criativosAtivos(){
+  const c=state.criativos||{};
+  return CFG.criativos.filter(k=>num((c[k]||{}).leads)>0).map(k=>({
+    criativo:k, leads:(c[k].leads||''), qualificados:(c[k].qualificados||''), faixa:(c[k].faixa||'')
+  }));
+}
 
 /* ============================================================
    HELPERS
@@ -470,21 +460,33 @@ function cheqTriagem(){
   if(s===c) return sinal('ok','Fecha','Os '+c+' leads com quem você falou estão todos triados. Taxa de qualificação: '+pct(q,c)+'%.');
   return sinal('bad','Não fecha','Qualificados + em andamento + desqualificados = '+s+', mas você falou com '+c+'. Diferença de '+Math.abs(c-s)+'.');
 }
-function cheqFaixa(){
-  const f=state.faixa_media;
-  if(!f) return null;
-  if(f==='Não apurado')
-    return sinal('warn','Sem apuração','Sem a faixa da conta não há como saber se o anúncio atrai o público certo. Se der, apure ao menos por amostra.');
-  return sinal('info','Faixa média','A média das contas caiu em '+f+'. No bloco seguinte isso será comparado com a faixa que cada criativo promete.');
+/* faixa onde caiu a maioria dos leads, ponderada pelo volume de cada criativo.
+   Calculada, não perguntada: a faixa por criativo já contém essa informação. */
+function faixaPredominante(linhas){
+  const porFaixa={};
+  (linhas||[]).forEach(l=>{
+    if(!l.faixa || ORDEM_FAIXA.indexOf(l.faixa)<0) return;
+    porFaixa[l.faixa]=(porFaixa[l.faixa]||0)+num(l.leads);
+  });
+  const ks=Object.keys(porFaixa);
+  if(!ks.length) return '';
+  ks.sort((a,b)=>porFaixa[b]-porFaixa[a]);
+  return ks[0];
 }
-function cheqLinhas(){
-  const l=(state.linhas||[]).filter(x=>x.criativo);
+function cheqCriativos(){
+  const l=criativosAtivos();
   if(!l.length) return null;
   const t=l.reduce((a,x)=>a+num(x.leads),0), r=num(state.recebidos);
-  if(!r) return sinal('info','Total','As linhas somam '+t+' lead(s).');
-  if(t===r) return sinal('ok','Fecha','As linhas somam os '+r+' leads recebidos.');
-  if(t<r)  return sinal('warn','Parcial','As linhas somam '+t+' dos '+r+' recebidos. Faltando '+(r-t)+' — some ao criativo certo ou use "Não sei identificar".');
-  return sinal('bad','Sobram','As linhas somam '+t+', mais que os '+r+' recebidos.');
+  const q=l.reduce((a,x)=>a+num(x.qualificados),0), qb=num(state.qualificados);
+  const f=faixaPredominante(l);
+  const extra=(f?' A maioria dos leads ficou em '+f+' — é a faixa média da BU, calculada daqui.':'')+
+              (q>qb&&qb?' Atenção: os qualificados dos criativos somam '+q+', mais que os '+qb+
+                        ' do bloco 3.':'');
+  if(!r) return sinal('info','Total','Os criativos somam '+t+' lead(s).'+extra);
+  if(t===r) return sinal('ok','Fecha','Os criativos somam os '+r+' leads recebidos.'+extra);
+  if(t<r)  return sinal('warn','Parcial','Os criativos somam '+t+' dos '+r+' recebidos. Faltando '+(r-t)+
+    ' — some ao criativo certo ou lance em "Não sei identificar".'+extra);
+  return sinal('bad','Sobram','Os criativos somam '+t+', mais que os '+r+' recebidos.');
 }
 function cheqMotivos(){
   const m=(state.motivos||[]).length, d=num(state.desqualificados);
@@ -586,9 +588,8 @@ function campo(f){
          <input type="checkbox" data-mk="${f.k}" value="${esc(o)}" ${marcados.indexOf(o)>=0?'checked':''}>
          <span>${esc(o)}</span></label>`).join('') +
       `</div><div class="soma" id="soma-${f.k}">${marcados.length} marcado(s)</div>`;
-  } else if(f.t==='rows'){
-    ctrl = `<div id="rows-${f.k}">${linhas(f)}</div>
-            <button class="add" type="button" data-add="${f.k}">+ adicionar criativo</button>`;
+  } else if(f.t==='grid'){
+    ctrl = grade(f);
   } else {
     ctrl = `<input type="${f.t}" data-k="${f.k}" value="${esc(v)}">`;
   }
@@ -602,36 +603,48 @@ function campo(f){
 
 function vazio(f){
   if(f.t==='marks') return !(state[f.k]||[]).length;
-  if(f.t==='rows')  return !(state[f.k]||[]).some(l=>l.criativo && num(l.leads)>0);
+  if(f.t==='grid')  return !criativosAtivos().length;
   return !String(state[f.k]??'').trim();
 }
 
-function linhas(f){
-  const arr = state[f.k]||[];
-  return arr.map((l,i)=>{
-    const a = alinhamento(l);
-    return `<div class="rowcard" data-row="${i}">
-      <div class="rowcard-top">
-        <span class="num">Criativo ${i+1}</span>
-        ${arr.length>1?`<button class="del" type="button" data-del="${i}">remover</button>`:''}
-      </div>
-      <div class="rowgrid">
-        ${f.cols.map(c=>`
-          <div class="${c.full?'full':''}">
-            <label>${esc(c.l)}</label>
-            ${c.t==='select'
-              ? `<select data-row="${i}" data-rk="${c.k}"><option value="">Selecione…</option>`+
-                c.o.map(o=>`<option ${o===l[c.k]?'selected':''}>${esc(o)}</option>`).join('')+`</select>`
-              : c.t==='money'
-                ? `<div class="prefix"><input type="number" inputmode="decimal" step="0.01" min="0"
-                     data-row="${i}" data-rk="${c.k}" value="${esc(l[c.k]??'')}"></div>`
-                : `<input type="number" inputmode="numeric" min="0" step="1"
-                     data-row="${i}" data-rk="${c.k}" value="${esc(l[c.k]??'')}">`}
-          </div>`).join('')}
-      </div>
-      ${a?`<div class="align ${a.cls}"><span class="tag">${esc(a.tag)}</span><span>${esc(a.txt)}</span></div>`:''}
-    </div>`;
-  }).join('');
+/* grade de criativos: uma linha por criativo, que se abre quando tem lead */
+function grade(f){
+  const d = state[f.k]||{};
+  return `<div class="gh"><span>Criativo</span><span>Leads</span><span>Qualif.</span></div>`+
+    f.o.map(nome=>{
+      const l = d[nome]||{};
+      const ativo = num(l.leads)>0;
+      return `<div class="gl ${ativo?'on':''}" data-gl="${esc(nome)}">
+        <div class="gl-top">
+          <span class="gl-nome">${esc(nome)}</span>
+          <input type="number" inputmode="numeric" min="0" step="1" placeholder="0"
+                 data-gk="${f.k}" data-go="${esc(nome)}" data-gf="leads" value="${esc(l.leads??'')}">
+          <input type="number" inputmode="numeric" min="0" step="1" placeholder="0"
+                 data-gk="${f.k}" data-go="${esc(nome)}" data-gf="qualificados" value="${esc(l.qualificados??'')}">
+        </div>
+        <div class="gl-mais">
+          <select data-gk="${f.k}" data-go="${esc(nome)}" data-gf="faixa">
+            <option value="">Faixa da conta desses leads…</option>
+            ${CFG.faixas.map(o=>`<option ${o===l.faixa?'selected':''}>${esc(o)}</option>`).join('')}
+          </select>
+          <div class="gl-vd">${vereditoHTML(nome)}</div>
+        </div>
+      </div>`;
+    }).join('')+
+    `<div class="soma" id="soma-${f.k}">${resumoGrade()}</div>`;
+}
+
+function vereditoHTML(nome){
+  const l = (state.criativos||{})[nome]||{};
+  const a = alinhamento({criativo:nome, faixa:l.faixa});
+  return a?`<div class="align ${a.cls}"><span class="tag">${esc(a.tag)}</span><span>${esc(a.txt)}</span></div>`:'';
+}
+
+function resumoGrade(){
+  const l=criativosAtivos();
+  if(!l.length) return 'Nenhum criativo preenchido';
+  const t=l.reduce((a,x)=>a+num(x.leads),0);
+  return l.length+' criativo(s) · '+t+' lead(s)';
 }
 
 /* ============================================================
@@ -671,39 +684,25 @@ function bind(st){
     });
   });
 
-  // linhas por criativo
-  main.querySelectorAll('[data-rk]').forEach(el=>{
-    const i=Number(el.dataset.row), k=el.dataset.rk;
+  // grade de criativos — sem redesenhar nada, para não perder o foco enquanto digita
+  main.querySelectorAll('[data-gk]').forEach(el=>{
+    const k=el.dataset.gk, nome=el.dataset.go, campo=el.dataset.gf;
     const ev = el.tagName==='SELECT' ? 'change' : 'input';
     el.addEventListener(ev, ()=>{
-      state.linhas[i][k] = el.value;
-      // criativo e faixa mudam o veredito da linha: redesenha só o cartão
-      if(k==='criativo' || k==='faixa') redesenhaLinha(i, st);
-      const wrap = el.closest('.f'); if(wrap) wrap.classList.remove('bad');
+      state[k]=state[k]||{};
+      state[k][nome]=state[k][nome]||{};
+      state[k][nome][campo]=el.value;
+
+      const linha=el.closest('.gl');
+      if(campo==='leads') linha.classList.toggle('on', num(el.value)>0);
+      // o veredito depende da faixa e de a linha estar ativa
+      const vd=linha.querySelector('.gl-vd'); if(vd) vd.innerHTML=vereditoHTML(nome);
+
+      const alvo=$('#soma-'+k); if(alvo) alvo.textContent=resumoGrade();
+      const wrap=el.closest('.f'); if(wrap && criativosAtivos().length) wrap.classList.remove('bad');
       atualiza(st);
     });
   });
-
-  main.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
-    state.linhas.push(novaLinha()); guardaRascunho(); render();
-    const cards=$('#main').querySelectorAll('.rowcard');
-    if(cards.length) cards[cards.length-1].scrollIntoView({block:'center',behavior:'smooth'});
-  }));
-  main.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
-    state.linhas.splice(Number(b.dataset.del),1);
-    if(!state.linhas.length) state.linhas=[novaLinha()];
-    guardaRascunho(); render();
-  }));
-}
-
-function redesenhaLinha(i, st){
-  const f = st.fields.find(x=>x.t==='rows'); if(!f) return;
-  const cont = $('#rows-'+f.k); if(!cont) return;
-  const foco = document.activeElement, fk = foco&&foco.dataset?foco.dataset.rk:null;
-  cont.innerHTML = linhas(f);
-  bind(st);
-  if(fk){ const back=cont.querySelector('[data-row="'+i+'"] [data-rk="'+fk+'"]');
-          if(back){ back.focus(); if(back.setSelectionRange&&back.type!=='number'){} } }
 }
 
 function atualiza(st){
@@ -744,7 +743,7 @@ function salvar(){
   if(anterior>=0 && !confirm('Já existe um relatório desta BU para esta quinzena.\n\n'+
      'Continuar substitui os números anteriores. Prosseguir?')) return;
 
-  const linhasOk = (state.linhas||[]).filter(l=>l.criativo);
+  const linhasOk = criativosAtivos();
   const rec = Object.assign({}, state, {
     _id: id,
     _ts: new Date().toISOString(),
@@ -752,6 +751,7 @@ function salvar(){
       alinhamento: (alinhamento(l)||{}).tag || '',
       taxa_qualificacao: pct(num(l.qualificados), num(l.leads))
     })),
+    faixa_media:        faixaPredominante(linhasOk),
     taxa_contato:       pct(num(state.contatados), num(state.recebidos)),
     taxa_qualificacao:  pct(num(state.qualificados), num(state.contatados)),
     taxa_perda:         pct(num(state.desqualificados), num(state.contatados)),
@@ -771,7 +771,7 @@ function salvar(){
 
 function novoRelatorio(){
   const keep={bu:state.bu, responsavel:state.responsavel, quinzena:state.quinzena};
-  state=Object.assign({},keep,{motivos:[],linhas:[novaLinha()]});
+  state=Object.assign({},keep,{motivos:[],criativos:{}});
   finished=false; cur='s1'; showErrors=false; guardaRascunho(); render();
 }
 
@@ -789,7 +789,7 @@ function renderDone(){
          <div class="l"><span>Leads recebidos</span><b>${num(r.recebidos)}</b></div>
          <div class="l"><span>Falou com</span><b>${num(r.contatados)} (${num(r.taxa_contato)}%)</b></div>
          <div class="l"><span>Qualificados</span><b>${num(r.qualificados)} (${num(r.taxa_qualificacao)}%)</b></div>
-         <div class="l"><span>Faixa média da conta</span><b style="font-family:var(--ui);font-size:13px">${esc(r.faixa_media||'—')}</b></div>
+         <div class="l"><span>Faixa onde ficou a maioria</span><b style="font-family:var(--ui);font-size:13px">${esc(r.faixa_media||'—')}</b></div>
          ${num(r.leads_desalinhados)?`<div class="l"><span>Leads abaixo da faixa prometida</span><b>${num(r.leads_desalinhados)}</b></div>`:''}
          <div class="l"><span>Propostas e vendas</span><b>${num(r.propostas)} · ${num(r.vendas)}</b></div>
        </div>
@@ -979,10 +979,11 @@ function slug(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-�
 const COLS = (()=>{
   const c=[{k:'_id',l:'ID'},{k:'_ts',l:'Registrado em'}];
   STEPS.forEach(s=>s.fields.forEach(f=>{
-    if(f.t==='rows') return;                  // vai na planilha de criativos
+    if(f.t==='grid') return;                  // vai na planilha de criativos
     c.push({k:f.k, l:f.t==='marks'?'Motivos de perda':f.l});
   }));
-  c.push({k:'taxa_contato',l:'Taxa de contato (%)'},
+  c.push({k:'faixa_media',l:'Faixa média da conta (calculada)'},
+         {k:'taxa_contato',l:'Taxa de contato (%)'},
          {k:'taxa_qualificacao',l:'Taxa de qualificação (%)'},
          {k:'taxa_perda',l:'Taxa de perda (%)'},
          {k:'taxa_fechamento',l:'Taxa de fechamento (%)'},
@@ -992,7 +993,7 @@ const COLS = (()=>{
 })();
 
 const COLS_CRI = [{k:'_id',l:'ID do relatório'},{k:'bu',l:'BU'},{k:'quinzena',l:'Quinzena'},
-  {k:'campanha',l:'Campanha'},{k:'conjunto',l:'Conjunto'},{k:'criativo',l:'Criativo'},
+  {k:'criativo',l:'Criativo'},
   {k:'leads',l:'Leads'},{k:'qualificados',l:'Qualificados'},
   {k:'taxa_qualificacao',l:'Taxa de qualificação (%)'},
   {k:'faixa',l:'Faixa da conta'},{k:'alinhamento',l:'Anúncio × conta real'}];
@@ -1099,7 +1100,7 @@ const pendentes = () => relatorios.filter(r => (temSheets()&&!r._sheets) || (tem
 function paraBanco(r){
   const o={relatorio_id:r._id, registrado_em:r._ts, raw:r, motivos:r.motivos||[]};
   Object.keys(r).forEach(k=>{
-    if(k[0]==='_' || k==='linhas' || k==='motivos') return;
+    if(k[0]==='_' || k==='linhas' || k==='criativos' || k==='motivos') return;
     let v=r[k];
     if(v===''||v==null){ o[k]=null; return; }
     if(NUMS.indexOf(k)>=0){ v=Number(v); o[k]=isNaN(v)?null:v; return; }
@@ -1109,8 +1110,7 @@ function paraBanco(r){
 }
 function criativosParaBanco(r){
   return (r.linhas||[]).map(l=>({
-    relatorio_id:r._id, bu:r.bu, quinzena:r.quinzena,
-    campanha:l.campanha||null, conjunto:l.conjunto||null, criativo:l.criativo||null,
+    relatorio_id:r._id, bu:r.bu, quinzena:r.quinzena, criativo:l.criativo||null,
     leads:num(l.leads)||null, qualificados:num(l.qualificados)||null,
     faixa:l.faixa||null, alinhamento:l.alinhamento||null,
     taxa_qualificacao:l.taxa_qualificacao??null
@@ -1143,7 +1143,7 @@ async function enviarBanco(r){
 
   const filhos=criativosParaBanco(r);
   if(filhos.length){
-    resp=await fetch(base+'/rest/v1/relatorio_criativos?on_conflict=relatorio_id,campanha,criativo',
+    resp=await fetch(base+'/rest/v1/relatorio_criativos?on_conflict=relatorio_id,criativo',
       {method:'POST',headers:h,body:JSON.stringify(filhos)});
     if(!resp.ok) throw new Error('HTTP '+resp.status+' '+(await resp.text().catch(()=>'')).slice(0,140));
   }
